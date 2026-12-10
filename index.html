@@ -1340,7 +1340,8 @@ html.brief #s-a-play .choice-card .scene{font-size:16px;line-height:1.7}
 .intro .in-crack path{stroke-dasharray:1;stroke-dashoffset:1;animation:drCrack .7s ease-in 15.6s forwards}
 .intro .in-black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;animation:inIn .4s ease-in 16.5s forwards,inOut .3s 20.1s forwards}
 .intro .in-flash.f2{animation:inFlash 1.2s ease-out 20.1s forwards}
-.intro .in-cap{z-index:2}
+.intro .in-cap{z-index:2;pointer-events:none}   /* 자막은 보이기만 한다 — 다 사라진 뒤에도 고르기 칸 위를 덮어 터치를 막던 문제(2026-12-10) */
+.intro .in-scene,.intro .in-dream,.intro .in-crack,.intro .in-blur{pointer-events:none}
 .intro .in-cap p.dc1{color:#5a3a10}
 .intro .dc1{animation:inCap .6s ease-out 11.6s forwards,inOut .4s 14.1s forwards}
 .intro .dc2{animation:inCap .7s ease-out 11.9s forwards,inOut .4s 14.2s forwards}
