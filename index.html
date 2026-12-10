@@ -1435,6 +1435,56 @@ html.stage-open,html.stage-open body{overflow:hidden}
 }
 /* 무대: 화면 전환 애니메이션이 끝난 뒤 transform 이 남으면 position:fixed 기준이 화면이 아니게 된다 → 끝나면 남기지 않음 */
 #s-a-play.stage.on{animation-fill-mode:backwards}
+
+/* ── 인생을 사는 무대 (2026-12-10 b) ─────────────
+   장면을 키우고 지금 생활 한 줄을 장면 위 자막으로. 그 아래 '인생 줄'(한 칸 = 1년).
+   선택은 짧은 카드(제목·두 문장·선택지)로 장면 바로 아래부터 — 장면은 늘 보인다. */
+#s-a-play.stage .scart{height:auto;aspect-ratio:16/10;max-height:44dvh}
+@media (min-width:600px){#s-a-play.stage .scart{aspect-ratio:2/1;max-height:46dvh}}
+#s-a-play.stage .sccap{top:0;bottom:auto;padding:6px 10px 14px;background:linear-gradient(rgba(25,21,16,.55),rgba(25,21,16,0));font-size:12px}
+#s-a-play.stage .scline{position:absolute;left:0;right:0;bottom:0;margin:0;padding:22px 14px 10px;background:linear-gradient(rgba(25,21,16,0),rgba(25,21,16,.78) 40%);color:#fffaf0;font:500 16px/1.55 var(--f-body);text-shadow:0 1px 2px rgba(0,0,0,.5);min-height:1.55em}
+#s-a-play.stage .scline:empty{display:none}
+#s-a-play.stage .scline.in{animation:sclineIn .6s ease-out}
+@keyframes sclineIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (min-width:600px){#s-a-play.stage .scline{font-size:19px;padding:28px 18px 12px}}
+#s-a-play.stage .liferibbon{flex:none;display:flex;align-items:center;gap:6px;margin:0 0 6px;font:600 11px/1 var(--f-sans);color:var(--pg-mute,#6a5c48)}
+#s-a-play.stage .rb-cells{flex:1;display:grid;grid-template-columns:repeat(30,1fr);gap:2px}
+#s-a-play.stage .rb-cells i{display:block;height:14px;border-radius:2px;background:rgba(25,21,16,.08);font:700 10px/14px var(--f-sans);text-align:center;font-style:normal;color:#fffaf0;overflow:hidden}
+#s-a-play.stage .rb-cells i.past{background:#b9ab90}
+#s-a-play.stage .rb-cells i.past.h1{background:#9c8f84}#s-a-play.stage .rb-cells i.past.h2{background:#c2a35f}#s-a-play.stage .rb-cells i.past.h3{background:#3f7d5e}
+#s-a-play.stage .rb-cells i.now{background:var(--stamp,#a8231b);animation:rbNow 1.6s ease-in-out infinite alternate}
+#s-a-play.stage .rb-cells i.mk{color:#fffaf0}
+#s-a-play.stage .rb-cells i.mk:not(.past):not(.now){color:var(--ink)}
+@keyframes rbNow{from{opacity:.55}to{opacity:1}}
+/* 짧은 카드(시트) */
+#s-a-play.stage.sheet-open #a-main:not(:empty){background:linear-gradient(rgba(25,21,16,.18),rgba(25,21,16,.38))}
+#s-a-play.stage #a-main>.sheet{border:0;border-top:3px solid var(--ink);border-radius:14px 14px 4px 4px;padding:14px 16px 16px;margin-top:4px}
+#s-a-play.stage .sheet .sh-kick{display:flex;justify-content:space-between;gap:8px;font:700 12px/1.4 var(--f-sans);color:var(--stamp,#a8231b);margin:0 0 4px}
+#s-a-play.stage .sheet .sh-kick span+span{color:var(--pg-mute,#6a5c48);font-weight:500}
+#s-a-play.stage .sheet .sh-hl{font:700 21px/1.35 var(--f-head);margin:0 0 8px;color:var(--ink)}
+#s-a-play.stage .sheet>.scene{font-size:16.5px;line-height:1.7;margin:0 0 6px}
+#s-a-play.stage .sheet .sh-more{margin:0 0 4px}
+#s-a-play.stage .sheet .sh-more>summary{cursor:pointer;font:600 13px/1.4 var(--f-sans);color:var(--pg-mute,#6a5c48);padding:6px 0;list-style:none}
+#s-a-play.stage .sheet .sh-more>summary::before{content:"＋ "}
+#s-a-play.stage .sheet .sh-more[open]>summary::before{content:"－ "}
+#s-a-play.stage .sheet .choices{margin:10px 0 0;gap:8px}
+#s-a-play.stage .sheet .choice{min-height:50px;padding:11px 12px}
+#s-a-play.stage .sheet .rule-note{font-size:13px;padding:8px 10px;margin:6px 0 0}
+#s-a-play.stage .unfold.sheet{transform-origin:50% 100%;animation:sheetUp .42s cubic-bezier(.2,.8,.25,1) both}
+#s-a-play.stage .unfold.sheet::after{display:none}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:600px){#s-a-play.stage .sheet .sh-hl{font-size:24px}#s-a-play.stage .sheet>.scene{font-size:18px}}
+/* 폴드 펼침(820~1099px): 두 단으로 나누지 않고 장면을 화면 폭 전체로 — 기록은 무대 아래 */
+@media (min-width:820px) and (max-width:1099px){
+  #s-a-play.stage .playgrid{display:block}
+  #s-a-play.stage .playside{position:static;max-height:none;overflow:visible;margin-top:18px}
+}
+/* 장면 전환: 새 그림이 위에 겹쳐 서서히 나타난다 */
+#s-a-play .scart{position:relative}
+#s-a-play .scart canvas.pxscene+canvas.pxscene{position:absolute;inset:0}
+#s-a-play .scart canvas.pxin{animation:pxIn 1.4s ease-in-out both}
+@keyframes pxIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#s-a-play .scart canvas.pxin{animation:none}}
 </style>
 </head>
 <body>
@@ -5506,15 +5556,17 @@ function cardToTopA(sel) {
 }
 /* 새 줄이 붙으면 아래로 따라간다(사용자가 위를 읽고 있으면 그대로 둔다) */
 /* 한 화면 무대(2026-12-10): 그림과 생활 줄이 한 화면, 사건·선택은 그 위에 신문처럼 펼쳐진다. 가끔 보는 기록만 아래로. */
+function stageWantedA() { try { return typeof window !== 'undefined' && !!window.matchMedia && !!document.getElementById('s-a-play') && !!document.getElementById('s-a-play').classList; } catch (e) { return false; } }
 function stageOnA() { try { return !!document.querySelector('#s-a-play.stage'); } catch (e) { return false; } }
 function stageSyncA() {
   try {
     const scr = el('s-a-play'), main = el('a-main'); if (!scr || !main) return;
     scr.classList.add('stage');
     const open = !!main.innerHTML.trim();
+    scr.classList.toggle('sheet-open', open);
     const sc = scr.querySelector('.scenecard'), bar = scr.querySelector('.ph-sticky');
-    const top = sc ? Math.max(56, sc.getBoundingClientRect().bottom - 28) : (bar ? bar.getBoundingClientRect().bottom : 56);
-    scr.style.setProperty('--stage-top', Math.round(Math.min(top, window.innerHeight * 0.32)) + 'px');   // 그림 아래쪽에 겹치되, 화면의 1/3보다 아래로는 내려가지 않게(선택지 자리)
+    const top = sc ? Math.max(56, sc.getBoundingClientRect().bottom + 2) : (bar ? bar.getBoundingClientRect().bottom : 56);
+    scr.style.setProperty('--stage-top', Math.round(Math.min(top, window.innerHeight * 0.5)) + 'px');   // 짧은 카드는 그림 바로 아래부터 — 장면은 늘 보인다(화면 절반보다 아래로는 안 내려감)
     document.documentElement.classList.toggle('stage-open', open);
     const card = main.firstElementChild, key = open && A ? (A.phaseA + ':' + A.year + ':' + ((turnOf(A) || {}).id || '')) : '';
     if (card && key && UI.unfoldKey !== key) { UI.unfoldKey = key; card.classList.add('unfold'); }
@@ -5598,13 +5650,55 @@ function focusLineHTML(run) {
   return f ? `올해의 초점 · <b>${esc(f.label)}</b> — ${esc(f.line)}` : '올해의 초점을 고르는 중';
 }
 const SCENE_OF = { factory: 'factory', office: 'office', shop: 'store', student: 'school', idle: 'street' };
+/* 장면 고르기(2026-12-10): 그해의 큰일(군대·결혼·출산·집) > 나이(은퇴) > 지금 직업. 장면이 바뀌면 서서히 겹쳐 바뀐다(sceneSwapA). */
+const SCENE_BY_JOB = {
+  bigco: 'tower', banker: 'tower', broker: 'tower',
+  smeco: 'factory', factory: 'factory', welder: 'factory', electrician: 'factory', mechanic: 'factory', construction: 'factory',
+  office: 'office', contract: 'office', call: 'office', insurance: 'office', sales: 'office', reporter: 'office', designer: 'office', dev: 'office', office_cert: 'office', ceo: 'office', creator: 'office',
+  civil: 'civic', police: 'civic', firefighter: 'civic',
+  shop: 'store', store: 'store', hair: 'store', cook: 'store', barista: 'store',
+  student: 'school', teacher: 'school', tutor: 'school',
+  nurse: 'hospital', caregiver: 'hospital',
+  guard: 'apartment', cleaner: 'apartment',
+  farmer: 'farm', retired: 'park',
+  driver: 'street', rider: 'street', courier: 'street', idle: 'street'
+};
+const SCENE_LABEL = { tower: '대기업 빌딩', factory: '공장', office: '사무실', civic: '관공서', store: '가게', school: '학교', hospital: '병원', apartment: '아파트 단지', farm: '시골', park: '공원', street: '동네', army: '군 복무 중', wedding: '결혼한 해', birth: '아이가 태어난 해' };
+function sceneOfA(run) {
+  const y = run.year, done = run.lifeDone || {}, ch = run.chosen || [];
+  if (done.life_military && ch.indexOf('life_military_a') >= 0 && y >= done.life_military && y <= done.life_military + 1) return 'army';
+  if (run.marryYear === y) return 'wedding';
+  if (run.kidYear === y) return 'birth';
+  if (run.homeYear === y) return 'apartment';
+  const job = run.job || run.status;
+  if (job === 'retired' || ageAt(run, y) >= 66) return 'park';
+  if (done.life_military && ch.indexOf('life_military_c') >= 0 && y <= done.life_military + 2) return 'factory';   // 산업기능요원
+  return SCENE_BY_JOB[job] || SCENE_OF[run.status] || 'street';
+}
+/* 장면 바꾸기: 열쇠(장면·해·함께 선 사람)가 같으면 그대로 두고, 다르면 새 그림을 위에 얹어 서서히 나타나게 한 뒤 옛 그림을 치운다 */
+function sceneSwapA(box, run) {
+  if (!box || typeof PXS === 'undefined') return;
+  const sk = sceneOfA(run), html = PXS.html(run, sk, withCountA(run));
+  const keyOf = h => (String(h).match(/data-key="([^"]*)"/) || [])[1] || '';
+  const cur = box.querySelector && box.querySelector('canvas.pxscene:last-of-type');
+  if (cur && cur.dataset && cur.dataset.key === keyOf(html)) return;
+  if (!cur || !box.insertAdjacentHTML) { box.innerHTML = html; PXS.kick(); return; }
+  box.insertAdjacentHTML('beforeend', html);
+  const nu = box.querySelector('canvas.pxscene:last-of-type'); if (nu) nu.classList.add('pxin');
+  PXS.kick();
+  setTimeout(() => { try { box.querySelectorAll('canvas.pxscene').forEach(c => { if (c !== nu) c.remove(); }); if (nu) nu.classList.remove('pxin'); } catch (e) { } }, 1500);
+}
 function withWhomA(run) {
   const w = [];
   const pa = [fatherStatus(run.year), motherStatus(run.year)].filter(x => x.indexOf('별세') < 0).length;
   if (pa === 2) w.push('부모님'); else if (pa === 1) w.push(fatherStatus(run.year).indexOf('별세') < 0 ? '아버지' : '어머니');
   if (run.married) w.push('배우자');
   if (run.hasKid) w.push((run.kidCount || 1) > 1 ? '아이 둘' : '아이');
-  return w.length ? w.join('·') + '와 함께' : '혼자';
+  if (typeof sceneOfA === 'function' && sceneOfA(run) === 'army') return '부대 생활';
+  if (!w.length) return '혼자';
+  const last = w[w.length - 1], code = last.charCodeAt(last.length - 1) - 0xAC00;
+  const josa = code >= 0 && code <= 11171 && code % 28 !== 0 ? '과' : '와';   // 받침 있으면 '과'(부모님과·아버지와)
+  return w.join('·') + josa + ' 함께';
 }
 function withCountA(run) {                       // 장면에 함께 서는 사람 수(부모·배우자·아이)
   const pa = [fatherStatus(run.year), motherStatus(run.year)].filter(x => x.indexOf('별세') < 0).length;
@@ -5623,12 +5717,32 @@ function aHeadFlow(run) {
     ${speedBarFlow()}
     </div>
     <section class="scenecard" aria-label="지금 장면">
-      <div class="scart">${PXS.html(run, SCENE_OF[run.status] || 'street', withCountA(run))}</div>
-      <p class="sccap">${run.year}년 · ${esc(st.label)} · ${esc(withWhomA(run))}</p>
+      <div class="scart">${PXS.html(run, sceneOfA(run), withCountA(run))}</div>
+      <p class="sccap" id="a-sccap">${run.year}년 · ${esc(SCENE_LABEL[sceneOfA(run)] || st.label)} · ${esc(withWhomA(run))}</p>
+      <p class="scline" id="a-scline" aria-live="polite">${esc(sceneLineA(run))}</p>
     </section>
+    <div class="liferibbon" id="a-ribbon" aria-label="지나온 해">${lifeRibbonA(run)}</div>
     <section class="statrow" id="a-stat" aria-label="상태">${statStripFlow(run)}</section>
     ${(run.year || 1997) <= 1998 ? `<p class="term-note">${briefOn() ? '<b>잔향</b> 100이 되면 역사에 먹힙니다.' : '<b>잔향</b>은 2026년의 기억을 쓸수록 쌓이는 흔들림입니다. 100이 되면 역사에 먹힙니다. <b>평판</b>은 −100~100, 0이 보통입니다.'}</p>` : ''}
     <section id="a-daily-reader" class="daily-reader${run.phaseA !== 'flow' ? ' waiting' : ''}" aria-label="오늘의 일상">${dailyReaderHTMLA(run)}</section>`;
+}
+/* 장면 위 자막: 지금 흐르는 생활 한 줄(짧게) — 그림을 보면서 인생을 읽게 */
+function sceneLineA(run) {
+  const cur = currentDailyA(run); if (!cur) return '';
+  return briefOn() ? shortText(cur.t, 1) : cur.t;
+}
+/* 인생 줄: 시작한 해부터 지금까지 한 칸 = 1년. 결혼 ♥ · 아이 ✿ · 집 ⌂ · 직업이 바뀐 해 ◆ · 그 사람(2002) ? */
+function lifeRibbonA(run) {
+  const y0 = run.startYear || 1997, y1 = 2026, now = run.year || y0, jobs = {};
+  (run.jobLog || []).forEach(j => { jobs[j.y] = 1; });
+  const hp = {}; (run.happy || []).forEach(h => { hp[h.y] = h.v; });
+  const cells = [];
+  for (let y = y0; y <= y1; y++) {
+    const mk = y === run.marryYear ? '♥' : y === run.kidYear ? '✿' : y === run.homeYear ? '⌂' : (run.flags && run.flags.rival === y) ? '?' : jobs[y] ? '◆' : '';
+    const v = hp[y], lv = v == null ? '' : v >= 66 ? ' h3' : v >= 40 ? ' h2' : ' h1';
+    cells.push(`<i class="${y < now ? 'past' + lv : y === now ? 'now' : ''}${mk ? ' mk' : ''}" title="${y}년">${mk}</i>`);
+  }
+  return `<span class="rb-age">${ageAt(run, y0)}</span><span class="rb-cells">${cells.join('')}</span><span class="rb-age">${ageAt(run, now)}세</span>`;
 }
 function yearProgress(run) {
   const p = run.plan && run.plan.length ? (run.planIdx / run.plan.length) : 0;
@@ -5734,9 +5848,22 @@ function choicesHTML(run, turn) {
     }).join('')}
   </div>`;
 }
+/* 무대용 짧은 카드: 제목 · 두 문장 · 선택지. 기사 전문(신문·기억 상자)은 접어 둔다 */
+function turnSheetHTMLA(run, turn) {
+  const hl = turn.kind === 'hoewoe' && turn.hoewoe ? turn.hoewoe.head : turn.hl;
+  return `<div class="nowcard choice-card sheet" data-card-type="choice">
+    <div class="sh-kick"><span>${turn.kind === 'life' ? '생활 결정' : '역사의 갈림길'} · ${turn.y}년 ${turn.m}월</span><span>${ageAt(run, turn.y)}세 · ${esc(jobRow(run).label)}</span></div>
+    <h2 class="sh-hl">${esc(hl || '')}</h2>
+    <p class="scene">${esc(shortText(turn.scene, 2))}</p>
+    <details class="sh-more"><summary>기사 전문 보기</summary>${paperHTML(turn)}${turn.recall ? recallHTML(run, turn) : ''}<p class="scene">${esc(turn.scene)}</p>${turn.kind === 'life' ? '' : memoryBox(run)}</details>
+    ${choicesHTML(run, turn)}
+  </div>`;
+}
 function turnHTMLFlow(run) {
   const turn = turnOf(run);
   if (!turn) return '';
+  if (stageWantedA() && run.phaseA !== 'verdict') return turnSheetHTMLA(run, turn);
+  if (stageWantedA() && run.phaseA === 'verdict' && UI.pending) return `<div class="nowcard verdictwrap sheet" data-card-type="result">${verdictHTML(run, UI.pending)}</div>`;
   const autoTxt = ''; // 중요 선택과 결과는 직접 읽고 넘긴다.
   if (run.phaseA === 'verdict' && UI.pending) {
     return `<div class="nowcard verdictwrap" data-card-type="result"><h2 class="content-badge badge-result"><span aria-hidden="true">✓</span> 선택 결과</h2>${autoTxt}${verdictHTML(run, UI.pending)}<details class="result-news"><summary>관련 장면 다시 읽기</summary>${paperHTML(turn)}</details></div>`;
@@ -5848,7 +5975,10 @@ function renderAPlayFlow() {
   if (run.phaseA === 'verdict' && !UI.pending) run.phaseA = 'flow';
   if (!run.plan) startYearA(run, run.year || YEAR0);
   applyBriefA();
+  if (stageWantedA()) el('s-a-play').classList.add('stage');
+  let keep = null; try { keep = document.querySelector('#a-head .scart canvas.pxscene:last-of-type'); } catch (e) { keep = null; }   // 다시 그려도 움직이던 그림은 이어서(갑자기 바뀌지 않게)
   el('a-head').innerHTML = aHeadFlow(run);
+  if (keep && keep.dataset) { try { const box = document.querySelector('#a-head .scart'), fresh = box && box.querySelector('canvas.pxscene'); if (box && fresh) { if (fresh.dataset.key === keep.dataset.key) box.replaceChild(keep, fresh); else { box.replaceChild(keep, fresh); sceneSwapA(box, run); } } } catch (e) { } }
   if (typeof PXS !== 'undefined') PXS.kick();
   const side = el('a-side');
   if (side) {
@@ -5882,8 +6012,11 @@ function updateFlowA() {
   feedFollowA();
   const yn = el('a-yearnow'); if (yn) yn.textContent = run.year + '년';
   const sc = document.querySelector && document.querySelector('#a-head .scart');   // 해가 바뀌면 픽셀 장면도 그 해로
-  if (sc && typeof PXS !== 'undefined') { const cv = sc.querySelector('canvas.pxscene'); if (!cv || +cv.dataset.year !== run.year) { sc.innerHTML = PXS.html(run, SCENE_OF[run.status] || 'street', withCountA(run)); PXS.kick(); } }
+  if (sc) sceneSwapA(sc, run);
+  const scc = el('a-sccap'); if (scc) scc.textContent = run.year + '년 · ' + (SCENE_LABEL[sceneOfA(run)] || jobRow(run).label) + ' · ' + withWhomA(run);
   const an = el('a-agenow'); if (an) an.textContent = ageAt(run, run.year) + '세';
+  const scl = el('a-scline'); if (scl) { const t = sceneLineA(run); if (scl.textContent !== t) { scl.textContent = t; scl.classList.remove('in'); void scl.offsetWidth; scl.classList.add('in'); } }
+  const rb = el('a-ribbon'); if (rb) rb.innerHTML = lifeRibbonA(run);
   const st = el('a-stat'); if (st) st.innerHTML = statStripFlow(run);
   const fam = el('a-fam'); if (fam) fam.innerHTML = familyRowsHTML(run);
   const bar = el('a-yearbar'); if (bar) bar.style.width = yearProgress(run).toFixed(1) + '%';
@@ -6498,34 +6631,38 @@ if (typeof window !== 'undefined' && window.RG && window.RG.api) {
   api.timeSpent = timeSpent;
 }
 
-/* ── 픽셀 장면(웹 전용) ─────────────────────────────────────────
-   192×96 논리 픽셀을 캔버스에 직접 그리고 CSS로 확대(image-rendering:pixelated). 외부 이미지·유료 생성 없음, 모두 자체 그림.
-   움직임: 구름·낮밤 순환(창문 불빛)·버스와 차·행인·주인공과 가족의 작은 몸짓·공장 연기·학교 깃발.
-   - <canvas class="pxscene" data-scene data-year data-with data-seed>를 찾아 그린다(화면을 다시 그려도 이어서 움직임).
+/* ── 픽셀 장면(웹 전용) · 정밀판(2026-12-10) ───────────────────────
+   384×192 도화지에 직접 그리고 CSS로 확대(image-rendering:pixelated). 외부 이미지·유료 생성 없음, 모두 자체 그림.
+   사람은 1.5배(키 54점) — 표정·옷깃·넥타이·치마·군복이 보이게. 배경은 창틀·반사·나무·간판까지.
+   움직임: 구름·낮밤 순환(창문 불빛)·버스와 차·행인·주인공과 가족의 숨쉬기·공장 연기·깃발·꽃가루·철책의 눈.
+   - <canvas class="pxscene" data-scene data-year data-with data-age data-seed>를 찾아 그린다(같은 열쇠면 이어서 움직임).
    - 움직임 줄이기 설정이면 한 장면만 멈춘 채로, 탭이 안 보이면 그리지 않는다. 캔버스가 없으면 아무것도 하지 않는다. */
+let PXS_T0 = 0;
 const PXS = (function () {
-  const W = 192, H = 96, FPS = 10;
+  const W = 384, H = 192, FPS = 10, BASE = 148, FOOT = 162, K = 1.5;   // BASE: 건물 바닥(인도 시작) · FOOT: 사람 발끝
   const C = {
-    ink: '#1c1e21', road: '#3b3f45', roadL: '#5a5f66', walk: '#b9b3a6', walkD: '#a39d90', curb: '#d8d2c4',
-    skin: '#e9b98f', skinD: '#c98f66', hair: '#2a211b', hairG: '#9c958c',
+    ink: '#1c1e21', road: '#3b3f45', roadL: '#d8d2c4', walk: '#c7c0b2', walkD: '#a9a294', curb: '#d8d2c4',
+    skin: '#ebbd93', skinD: '#c98f66', hair: '#2a211b', hairG: '#9c958c',
     red: '#b3261e', teal: '#1f6f63', mustard: '#c99a2e', navy: '#2d3e5c', cream: '#f2ead8', white: '#f7f5ef',
-    glass: '#8fb3c4', glassD: '#5f8597', brick: '#9a5a44', brickD: '#7a4434', roof: '#5b4b44', green: '#4f7d4a', greenD: '#3b6038',
-    lamp: '#ffd98a', win: '#ffe7a3', winOff: '#465163'
+    glass: '#9fc0d3', glassL: '#cfe2ea', glassD: '#5f8597', brick: '#9a5a44', brickD: '#7a4434', roof: '#5b4b44', green: '#4f7d4a', greenD: '#3b6038', greenL: '#6f9a4e',
+    lamp: '#ffd98a', win: '#ffe7a3', winOff: '#465163', olive: '#56603c', oliveD: '#4a5434'
   };
-  // 하늘: 낮 → 노을 → 밤 → 새벽 (한 바퀴 약 80초)
+  // 하늘(8띠): 낮 → 노을 → 밤 → 새벽 (한 바퀴 약 80초)
   const SKY = {
-    day: ['#a9d2e8', '#bfdeee', '#d4e9f2', '#e6f1f4'],
-    dusk: ['#5d5a8a', '#b9708a', '#e9a27a', '#f3cf96'],
-    night: ['#141a2e', '#1b2440', '#24304f', '#2e3b5c'],
-    dawn: ['#7d8fb8', '#b9b6cf', '#ecc9b5', '#f6e2c6']
+    day: ['#a9d2e8', '#b4d8ec', '#bfdeee', '#cae4f0', '#d4e9f2', '#dcedf3', '#e6f1f4', '#eef4f3'],
+    dusk: ['#4d4a7c', '#6a5a8a', '#94668a', '#b9708a', '#d68a80', '#e9a27a', '#f0b98a', '#f3cf96'],
+    night: ['#0f1426', '#141b33', '#1a2340', '#202b4c', '#283559', '#2e3b5c', '#344262', '#3b4868'],
+    dawn: ['#6c7eaa', '#7d8fb8', '#9a9fc4', '#b9b6cf', '#d7c0c2', '#ecc9b5', '#f2d6bd', '#f6e2c6']
   };
   function rng(seed) { let s = 2166136261 >>> 0; for (let i = 0; i < seed.length; i++) { s ^= seed.charCodeAt(i); s = Math.imul(s, 16777619) >>> 0; } return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
-  const rect = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
   function mix(a, b, t) {
+    if (t <= 0) return a; if (t >= 1) return b;
     const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
     const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
   }
-  function phaseOf(t) {                     // t: 0~1 하루
+  const dk = (c, n, k) => mix(c, '#1d2433', n * (k == null ? .7 : k));   // 밤이 되면 어둡게
+  function phaseOf(t) {
     const keys = [['day', 0], ['day', .45], ['dusk', .55], ['night', .65], ['night', .88], ['dawn', .95], ['day', 1]];
     for (let i = 0; i < keys.length - 1; i++) if (t >= keys[i][1] && t <= keys[i + 1][1]) {
       const k = (t - keys[i][1]) / ((keys[i + 1][1] - keys[i][1]) || 1);
@@ -6533,142 +6670,313 @@ const PXS = (function () {
     }
     return { a: 'day', b: 'day', k: 0, night: 0 };
   }
-  /* 사람 한 명(가로 6, 세로 12~14). frame: 걷기 0/1, bob: 숨쉬기 0/1 */
-  function person(g, x, y, o) {
-    const s = o.kid ? 0.7 : 1, hh = o.kid ? 9 : 13, top = y - hh + (o.bob || 0);
-    rect(g, x + 1, top, 4, 2, o.hair || C.hair);                       // 머리카락
-    rect(g, x + 1, top + 2, 4, 3, C.skin); rect(g, x + 1, top + 2, 1, 1, o.hair || C.hair);
-    rect(g, x + 2, top + 3, 1, 1, C.ink); rect(g, x + 4, top + 3, 1, 1, C.ink);   // 눈
-    const body = o.kid ? 3 : 5;
-    rect(g, x, top + 5, 6, body, o.shirt || C.teal);                   // 몸
-    rect(g, x - 1 + (o.frame ? 1 : 0), top + 6, 1, Math.max(2, body - 1), C.skin); // 팔
-    rect(g, x + 6 - (o.frame ? 1 : 0), top + 6, 1, Math.max(2, body - 1), C.skin);
-    const ly = top + 5 + body, lh = hh - 5 - body;
-    rect(g, x + 1, ly, 2, lh, o.pants || C.navy); rect(g, x + 3, ly, 2, lh, o.pants || C.navy);
-    if (o.walk) { rect(g, x + (o.frame ? 0 : 1), ly + lh - 1, 2, 1, C.ink); rect(g, x + (o.frame ? 4 : 3), ly + lh - 1, 2, 1, C.ink); }
-    void s;
+
+  /* ── 사람(기본 폭 14·키 36점 설계를 k배로) — x: 왼쪽, y: 발끝 ──
+     o: shirt·pants·hair·tie·collar·bag·skirt·dress(신부)·uniform/parka/helmet(군인)·apron·cap·kid·walk·frame·bob·glove·scarf */
+  function person(g, x, y, o, k) {
+    k = (k || K) * (o.kid ? .7 : 1);
+    const lift = o.bob ? 1 : 0;
+    const P = (a, b, w, h, c) => R(g, x + a * k, y - 36 * k + b * k - lift, w * k, h * k, c);
+    const hair = o.hair || C.hair, sk = C.skin, skD = C.skinD;
+    // 머리
+    if (o.helmet) { P(2, -1, 11, 5, '#5b6450'); P(1, 3, 13, 2, '#4a5242'); P(3, -1, 4, 1, 'rgba(255,255,255,.2)'); }
+    else if (o.cap) { P(2, 0, 11, 4, o.cap); P(10, 3, 5, 1, o.cap); }
+    else { P(3, 0, 8, 2, hair); P(2, 1, 10, 4, hair); P(2, 4, 2, 4, hair); P(4, 1, 3, 1, 'rgba(255,255,255,.18)'); if (o.long) { P(1, 4, 2, 9, hair); P(12, 4, 2, 9, hair); } }
+    if (o.dress) { P(1, -1, 13, 2, '#fbf8f2'); P(0, 1, 2, 14, 'rgba(251,248,242,.85)'); P(13, 1, 2, 14, 'rgba(251,248,242,.85)'); }   // 면사포
+    // 얼굴
+    P(3, 4, 9, 9, sk); P(11, 5, 1, 6, skD); if (!o.helmet && !o.cap) P(10, 4, 2, 2, hair);
+    P(5, 7, 2, 2, '#f7f5ef'); P(6, 8, 1, 1, C.ink); P(9, 7, 2, 2, '#f7f5ef'); P(10, 8, 1, 1, C.ink);
+    P(5, 6, 2, 1, hair); P(9, 6, 2, 1, hair); P(7, 9, 1, 2, skD); P(6, 11, 3, 1, '#a85a4c');
+    if (o.blush || o.dress) { P(4, 10, 1, 1, '#e3998a'); P(11, 10, 1, 1, '#e3998a'); }
+    if (o.scarf) P(3, 13, 9, 3, o.scarf); else P(5, 13, 5, 2, skD);
+    // 몸
+    const sh = o.dress ? '#fbf8f2' : o.uniform ? C.olive : (o.shirt || C.teal);
+    if (o.parka) { P(0, 15, 15, 13, sh); P(0, 15, 15, 1, 'rgba(255,255,255,.25)'); for (let i = 0; i < 4; i++) P(1, 18 + i * 3, 13, 1, 'rgba(0,0,0,.18)'); P(7, 16, 1, 11, 'rgba(0,0,0,.3)'); }
+    else { P(1, 15, 13, 11, sh); P(1, 15, 13, 1, 'rgba(255,255,255,.25)'); P(13, 16, 1, 10, 'rgba(0,0,0,.18)'); }
+    if (o.tie) { P(5, 15, 5, 2, '#f7f5ef'); P(7, 16, 2, 8, o.tie); P(3, 16, 2, 7, 'rgba(0,0,0,.25)'); P(10, 16, 2, 7, 'rgba(0,0,0,.25)'); }
+    if (o.collar) { P(4, 15, 3, 2, '#f7f5ef'); P(8, 15, 3, 2, '#f7f5ef'); P(7, 18, 1, 1, '#f7f5ef'); P(7, 21, 1, 1, '#f7f5ef'); }
+    if (o.apron) { P(3, 17, 9, 12, o.apron); P(5, 15, 1, 2, o.apron); P(9, 15, 1, 2, o.apron); }
+    if (o.uniform && !o.parka) { P(2, 18, 4, 2, C.oliveD); P(9, 18, 4, 2, C.oliveD); }
+    const sw = o.frame ? 1 : 0;   // 팔 흔들기
+    P(-1, 16 + sw, 3, 9, sh); P(13, 16 - sw, 3, 9, sh); P(-1, 25 + sw, 3, 3, o.glove || sk); P(13, 25 - sw, 3, 3, o.glove || sk);
+    if (o.bag) { P(15, 24, 7, 6, '#5a4632'); P(17, 22, 3, 2, '#3d2f22'); }
+    if (o.baby) { P(4, 17, 8, 6, '#f7f5ef'); P(5, 16, 4, 3, sk); P(6, 17, 1, 1, C.ink); }   // 품에 안은 아기
+    // 다리
+    if (o.dress) { P(-1, 26, 17, 10, '#fbf8f2'); P(-2, 34, 19, 2, '#efe6d8'); P(2, 27, 1, 7, 'rgba(0,0,0,.06)'); P(10, 27, 1, 7, 'rgba(0,0,0,.06)'); return; }
+    if (o.skirt) { P(1, 26, 13, 6, o.skirt); P(1, 31, 13, 1, 'rgba(0,0,0,.25)'); P(3, 32, 3, 3, sk); P(9, 32, 3, 3, sk); }
+    else {
+      const pc = o.uniform ? C.oliveD : (o.pants || C.navy), st = o.walk ? (o.frame ? 1 : -1) : 0;
+      P(2 + st, 26, 5, 9, pc); P(8 - st, 26, 5, 9, pc); P(7, 26, 1, 8, 'rgba(0,0,0,.3)');
+    }
+    const bt = o.boots || C.ink, st2 = o.walk ? (o.frame ? 1 : -1) : 0;
+    P(1 + st2, 35, 6, 1, bt); P(8 - st2, 35, 6, 1, bt); P(2 + st2, 34, 4, 1, '#3a3a3a'); P(9 - st2, 34, 4, 1, '#3a3a3a');
   }
-  function cloud(g, x, y, w, c) { rect(g, x + 2, y, w - 4, 2, c); rect(g, x, y + 2, w, 3, c); rect(g, x + 3, y + 5, w - 6, 1, c); }
-  function windows(g, x, y, w, h, cols, rows, st, night, lit) {
-    const cw = Math.floor((w - 2) / cols), ch = Math.floor((h - 2) / rows);
+  const PW = 14 * K + 4;   // 사람 한 명이 차지하는 폭(점)
+
+  /* ── 배경 조각 ── */
+  function cloud(g, x, y, w, c, c2) { R(g, x + 6, y, w - 14, 4, c); R(g, x, y + 4, w, 6, c); R(g, x + 4, y + 10, w - 8, 2, c2); R(g, x + 10, y - 2, w * .35, 2, c); }
+  function winGrid(g, x, y, cols, rows, cw, ch, gx, gy, night, lit, off, seed) {   // 창틀이 있는 창(위 1점 반사)
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const on = night > .35 && lit[(r * cols + c) % lit.length] < .55 + .3 * night;
-      rect(g, x + 1 + c * cw + 1, y + 1 + r * ch + 1, Math.max(1, cw - 2), Math.max(1, ch - 2), on ? C.win : st);
+      const wx = x + c * (cw + gx), wy = y + r * (ch + gy), on = night > .3 && lit[(seed + r * cols + c) % lit.length] < .5 + .35 * night;
+      R(g, wx, wy, cw, ch, on ? C.win : mix(off || C.glass, C.winOff, night)); if (!on) R(g, wx, wy, cw, 1, mix(C.glassL, '#5a6578', night));
     }
   }
+  function tree(g, x, y, night, big) {
+    const s = big ? 1.3 : 1; R(g, x + 5 * s, y - 16 * s, 3 * s, 16 * s, dk('#5a4632', night));
+    const L = [C.green, C.greenD, C.greenL];
+    for (let i = 0; i < 46; i++) { const a = i * 2.4, rr = 3 + (i % 6); R(g, x + 6 * s + Math.cos(a) * rr * 1.4 * s, y - 25 * s + Math.sin(a) * rr * s, 3 * s, 3 * s, dk(L[i % 3], night, .75)); }
+  }
+  function lamp(g, x, night) { R(g, x, 104, 2, 46, C.ink); R(g, x - 5, 102, 12, 3, C.ink); R(g, x - 3, 105, 8, 2, night > .3 ? C.lamp : '#c9c2b0'); if (night > .3) { g.globalAlpha = .18 * night; R(g, x - 16, 108, 34, 40, C.lamp); g.globalAlpha = 1; } }
+  function flag(g, x, y, sec, colors) { R(g, x, y, 2, 70, C.ink); const f = Math.floor(sec * 3) % 2; R(g, x + 2, y, 22, 13, colors[0]); R(g, x + 2 + (f ? 2 : 0), y + 13, 20, 2, colors[0]); R(g, x + 9, y + 3, 7, 7, colors[1]); if (colors[2]) R(g, x + 9, y + 7, 7, 3, colors[2]); }
+  function hills(g, night, snow) {
+    for (let x = 0; x < W; x++) {
+      const h1 = 64 + Math.round(Math.sin(x / 46) * 13 + Math.sin(x / 17) * 4), h2 = 86 + Math.round(Math.sin(x / 30 + 1) * 9);
+      R(g, x, h1, 1, BASE - h1, snow ? dk('#9aa6bd', night, .8) : dk('#7f9a72', night, .78)); if (snow) R(g, x, h1, 1, 2, dk('#f2f5fa', night, .5));
+      R(g, x, h2, 1, BASE - h2, snow ? dk('#b6c0d2', night, .8) : dk('#6a875c', night, .8)); if (snow) R(g, x, h2, 1, 3, dk('#ffffff', night, .45));
+    }
+  }
+  function roof(g, x, y, w, rows, c) { for (let i = 0; i < rows; i++) R(g, x + i, y + i, w - i * 2, 1, c); }
 
   function build(cv) {
     const d = cv.dataset, year = +d.year || 1997, r = rng((d.seed || 'x') + '|' + d.scene + '|' + year);
     const grow = Math.min(1, Math.max(0, (year - 1997) / 29));         // 1997→2026 빌딩 숲이 자란다
-    const far = []; for (let x = -4; x < W; x += 8 + Math.floor(r() * 9)) far.push({ x, w: 7 + Math.floor(r() * 9), h: 10 + Math.floor(r() * (12 + 26 * grow)) });
-    const mid = []; for (let x = -6; x < W; x += 12 + Math.floor(r() * 12)) mid.push({ x, w: 10 + Math.floor(r() * 10), h: 16 + Math.floor(r() * (10 + 18 * grow)), c: [C.brick, '#7c8790', '#a49a8a', '#6f7d72'][Math.floor(r() * 4)] });
-    const lit = Array.from({ length: 97 }, () => r());
+    const far = []; for (let x = -6; x < W; x += 14 + Math.floor(r() * 12)) far.push({ x, w: 14 + Math.floor(r() * 14), h: 22 + Math.floor(r() * (22 + 40 * grow)) });
+    const mid = []; for (let x = -10; x < W; x += 24 + Math.floor(r() * 22)) mid.push({ x, w: 22 + Math.floor(r() * 18), h: 34 + Math.floor(r() * (20 + 34 * grow)), c: [C.brick, '#7c8790', '#a49a8a', '#b7a58c', '#6f7d72'][Math.floor(r() * 5)] });
+    const lit = Array.from({ length: 131 }, () => r());
     const shirts = [C.red, C.mustard, C.teal, C.navy, '#7a5c8e', '#c9785a'];
-    const walkers = [0, 1, 2].map(i => ({ x: r() * W, v: (r() < .5 ? -1 : 1) * (6 + r() * 6), shirt: shirts[Math.floor(r() * shirts.length)], hair: r() < .2 ? C.hairG : C.hair, kid: r() < .2 }));
-    const fam = Math.min(4, +d.with || 0);
-    return { key: d.key, scene: d.scene || 'street', year, far, mid, lit, walkers, fam, t0: performance.now() - r() * 20000, last: 0,
-      clouds: [0, 1, 2].map(i => ({ x: r() * W, y: 6 + i * 7 + Math.floor(r() * 4), w: 14 + Math.floor(r() * 12), v: 1.2 + r() * 2 })) };
+    const walkers = [0, 1].map(i => ({ x: r() * W, v: (r() < .5 ? -1 : 1) * (10 + r() * 10), shirt: shirts[Math.floor(r() * shirts.length)], hair: r() < .25 ? C.hairG : C.hair, skirt: r() < .3 ? '#3b3550' : null }));
+    const fam = Math.min(4, +d.with || 0), age = +d.age || 30;
+    const snow = Array.from({ length: 90 }, () => ({ x: r() * W, y: r() * H, v: 6 + r() * 10, s: r() < .25 ? 2 : 1 }));
+    const r0 = rng((d.seed || 'x') + '|sky');   // 낮밤 시각은 판(seed)마다 하나 — 장면이 바뀌어도 하늘이 이어진다
+    return { key: d.key, scene: d.scene || 'street', baby: d.scene === 'birth', year, age, far, mid, lit, walkers, fam, snow, t0: -r0() * 80000, last: 0,
+      clouds: [0, 1, 2].map(i => ({ x: r() * W, y: 10 + i * 14 + Math.floor(r() * 6), w: 34 + Math.floor(r() * 22), v: 2.4 + r() * 4 })) };
+  }
+
+  /* 주인공 옷차림: 장면(직업)·나이에 맞게 */
+  function heroLook(st) {
+    const gray = st.age >= 55 ? C.hairG : C.hair;
+    switch (st.scene) {
+      case 'tower': case 'office': case 'civic': return { shirt: '#22283a', pants: '#22283a', tie: C.red, bag: 1, hair: gray };
+      case 'factory': return { shirt: '#5a6f8a', pants: '#4a5a70', cap: '#5a6f8a', hair: gray };
+      case 'school': return st.age < 26 ? { shirt: '#f2efe6', pants: C.navy, collar: 1, bag: 1 } : { shirt: '#7a5c4a', pants: '#3b3a40', collar: 1, hair: gray };
+      case 'store': return { shirt: C.white, pants: C.navy, apron: '#2f6b4f', hair: gray };
+      case 'hospital': return { shirt: '#eef3f5', pants: '#cfdde3', collar: 1, hair: gray };
+      case 'farm': return { shirt: '#c9785a', pants: '#5a4a3a', cap: '#d8c48a', hair: gray };
+      case 'park': return { shirt: '#8a8478', pants: '#4a4a4a', hair: C.hairG };
+      case 'apartment': return { shirt: '#3b4a5c', pants: '#2d3442', cap: '#2d3442', hair: gray };
+      default: return { shirt: C.red, pants: C.navy, hair: gray };
+    }
   }
 
   function draw(cv, st, now) {
     const g = cv.getContext('2d'); if (!g) return;
     g.imageSmoothingEnabled = false;
-    const sec = (now - st.t0) / 1000, day = (sec / 80) % 1, ph = phaseOf(day), night = ph.night;
-    // 하늘
-    const A = SKY[ph.a], B = SKY[ph.b];
+    const sec = (now - st.t0) / 1000 + (PXS_T0 || 0), day = (sec / 80) % 1, ph = phaseOf(day), night = ph.night;
+    const A = SKY[ph.a], B = SKY[ph.b], army = st.scene === 'army', rural = army || st.scene === 'farm';
     g.clearRect(0, 0, W, H);
-    for (let i = 0; i < 4; i++) rect(g, 0, i * 16, W, 16, mix(A[i], B[i], ph.k));
-    rect(g, 0, 64, W, 11, mix(A[3], B[3], ph.k));                       // 지평선 띠(매 프레임 다시 칠해 잔상 없음)
-    for (let y = 16; y < 64; y += 16) for (let x = (y / 16) % 2; x < W; x += 2) rect(g, x, y - 1, 1, 1, mix(A[y / 16 - 1], B[y / 16 - 1], ph.k));   // 띠 사이 디더
-    // 해·달
-    const arc = (day < .6 ? day / .6 : (day - .6) / .4), sx = 12 + arc * (W - 24), sy = 34 - Math.sin(arc * Math.PI) * 26;
-    if (day < .6) { rect(g, sx - 3, sy - 3, 6, 6, '#fff1c2'); rect(g, sx - 2, sy - 4, 4, 8, '#fff1c2'); rect(g, sx - 4, sy - 2, 8, 4, '#fff1c2'); }
-    else { rect(g, sx - 2, sy - 3, 5, 6, '#e9ecf2'); rect(g, sx, sy - 3, 2, 3, mix(A[0], B[0], ph.k)); }
-    if (night > .5) for (let i = 0; i < 18; i++) { const x = (i * 37) % W, y = (i * 13) % 30; if ((Math.floor(sec * 2) + i) % 7) rect(g, x, y, 1, 1, '#dfe6ff'); }
+    for (let i = 0; i < 8; i++) R(g, 0, i * 16, W, 16, mix(A[i], B[i], ph.k));
+    for (let i = 1; i < 8; i++) for (let x = i % 2; x < W; x += 2) R(g, x, i * 16 - 1, 1, 1, mix(A[i - 1], B[i - 1], ph.k));   // 띠 사이 디더
+    R(g, 0, 128, W, 20, mix(A[7], B[7], ph.k));
+    // 해·달·별
+    const arc = (day < .6 ? day / .6 : (day - .6) / .4), sx = 24 + arc * (W - 48), sy = 64 - Math.sin(arc * Math.PI) * 50;
+    if (day < .6) { R(g, sx - 6, sy - 6, 12, 12, '#fff1c2'); R(g, sx - 3, sy - 9, 6, 18, '#fff1c2'); R(g, sx - 9, sy - 3, 18, 6, '#fff1c2'); }
+    else { R(g, sx - 5, sy - 6, 10, 12, '#e9ecf2'); R(g, sx, sy - 6, 5, 6, mix(A[0], B[0], ph.k)); }
+    if (night > .45) for (let i = 0; i < 40; i++) { if ((Math.floor(sec * 2) + i) % 9) R(g, (i * 97) % W, (i * 37) % 70, 1, 1, '#d6ddf2'); }
     // 구름
-    st.clouds.forEach(c => { const x = ((c.x + sec * c.v) % (W + 40)) - 30; cloud(g, x, c.y, c.w, night > .5 ? '#3a4560' : mix('#ffffff', '#f4d6c8', ph.a === 'dusk' || ph.b === 'dusk' ? ph.k : 0)); });
-    // 먼 빌딩 숲(연도에 따라 높아짐)
-    const farC = mix('#9fb3bf', '#2c3550', night), farW = mix('#b8c7cf', '#ffe7a3', night);
-    st.far.forEach((b, i) => { rect(g, b.x, 62 - b.h, b.w, b.h, farC); if (night > .4) for (let y = 62 - b.h + 2; y < 60; y += 3) if (st.lit[(i * 7 + y) % 97] < .35) rect(g, b.x + 2, y, 1, 1, farW); });
-    // 중간 건물
-    st.mid.forEach((b, i) => { const c = mix(b.c, '#232a3b', night * .7); rect(g, b.x, 70 - b.h, b.w, b.h, c); windows(g, b.x + 1, 70 - b.h + 2, b.w - 2, b.h - 4, Math.max(1, Math.floor(b.w / 4)), Math.max(1, Math.floor(b.h / 5)), mix('#55606c', C.winOff, night), night, st.lit.slice(i % 40)); });
-    // 장소(신분별)
-    const P = PLACE[st.scene] || PLACE.street; P(g, st, sec, night);
-    // 인도·도로
-    rect(g, 0, 74, W, 1, C.curb); rect(g, 0, 75, W, 6, mix(C.walk, '#4a4e57', night * .6));
-    for (let x = 0; x < W; x += 8) rect(g, x, 75, 1, 6, mix(C.walkD, '#3d414a', night * .6));
-    rect(g, 0, 81, W, 15, mix(C.road, '#22252b', night * .5)); rect(g, 0, 81, W, 1, C.ink);
-    for (let x = 0; x < W; x += 16) rect(g, x + 4, 88, 8, 1, mix(C.roadL, '#9a9a8a', night * .5));
-    // 가로등
-    for (let x = 30; x < W; x += 70) { rect(g, x, 54, 1, 21, C.ink); rect(g, x - 2, 53, 5, 2, C.ink); if (night > .3) { g.globalAlpha = .25 * night; rect(g, x - 8, 56, 17, 19, C.lamp); g.globalAlpha = 1; rect(g, x - 1, 55, 3, 1, C.lamp); } }
-    // 차와 버스
-    const bx = W + 50 - ((sec * 22) % (W + 120));                      // 버스: 오른쪽 → 왼쪽
-    rect(g, bx, 83, 34, 10, st.year < 2004 ? '#3a7d5c' : '#2f6fb0'); rect(g, bx, 83, 34, 2, C.white);
-    for (let k = 0; k < 5; k++) rect(g, bx + 3 + k * 6, 86, 4, 3, night > .4 ? C.win : C.glass);
-    rect(g, bx + 4, 93, 4, 2, C.ink); rect(g, bx + 26, 93, 4, 2, C.ink);
-    const cx = ((sec * 34 + 60) % (W + 80)) - 40;                      // 차: 왼쪽 → 오른쪽
-    rect(g, cx, 89, 20, 5, C.red); rect(g, cx + 4, 86, 11, 3, C.red); rect(g, cx + 5, 87, 4, 2, C.glass); rect(g, cx + 10, 87, 4, 2, C.glass);
-    rect(g, cx + 3, 94, 3, 2, C.ink); rect(g, cx + 14, 94, 3, 2, C.ink); if (night > .4) rect(g, cx + 19, 90, 2, 1, C.lamp);
-    // 행인
-    st.walkers.forEach((w, i) => { const x = ((w.x + sec * w.v) % (W + 20) + W + 20) % (W + 20) - 10; person(g, x, 80, { shirt: w.shirt, hair: w.hair, kid: w.kid, walk: 1, frame: Math.floor(sec * 4 + i) % 2 }); });
+    st.clouds.forEach(c => { const x = ((c.x + sec * c.v) % (W + 80)) - 60; const cc = night > .5 ? '#3a4560' : mix('#ffffff', '#f4d6c8', ph.a === 'dusk' || ph.b === 'dusk' ? ph.k : 0); cloud(g, x, c.y, c.w, cc, night > .5 ? '#323c55' : '#e9eef2'); });
+    if (rural) hills(g, night, army);
+    else {
+      // 먼 빌딩 숲·중간 건물(창틀·반사)
+      const farC = dk('#9fb3bf', night, .85), farW = mix('#b8c7cf', C.win, night);
+      st.far.forEach((b, i) => { R(g, b.x, 124 - b.h, b.w, b.h, farC); for (let y = 124 - b.h + 4; y < 120; y += 6) for (let xx = b.x + 3; xx < b.x + b.w - 3; xx += 5) if (night < .4 || st.lit[(i * 7 + y + xx) % 131] < .35) R(g, xx, y, 2, 3, farW); });
+      st.mid.forEach((b, i) => { const c = dk(b.c, night); R(g, b.x, 140 - b.h, b.w, b.h, c); R(g, b.x, 140 - b.h, b.w, 2, 'rgba(0,0,0,.2)'); R(g, b.x + b.w - 2, 140 - b.h, 2, b.h, 'rgba(0,0,0,.12)'); winGrid(g, b.x + 3, 140 - b.h + 5, Math.max(1, Math.floor((b.w - 4) / 6)), Math.max(1, Math.floor((b.h - 8) / 7)), 4, 4, 2, 3, night, st.lit, '#8fb3c4', i * 11); });
+    }
+    const P = PLACE[st.scene === 'birth' ? 'hospital' : st.scene] || PLACE.street; P(g, st, sec, night);
+    if (!army) {
+      // 인도·도로(시골은 흙길)
+      if (st.scene === 'farm') { R(g, 0, BASE, W, 16, dk('#b59a6e', night)); for (let x = 0; x < W; x += 9) R(g, x, BASE + 6 + (x % 3), 4, 1, dk('#9a7f55', night)); R(g, 0, 164, W, 28, dk('#8fa25a', night)); }
+      else {
+        R(g, 0, BASE, W, 2, dk(C.curb, night, .6)); R(g, 0, BASE + 2, W, 14, dk(C.walk, night, .6));
+        for (let x = 0; x < W; x += 12) { R(g, x, BASE + 2, 1, 14, dk(C.walkD, night, .6)); R(g, x, BASE + 9, 12, 1, dk('#b5ae9f', night, .6)); }
+        R(g, 0, 164, W, 28, dk(C.road, night, .5)); R(g, 0, 164, W, 2, C.ink);
+        for (let x = 0; x < W; x += 32) R(g, x + 8, 178, 16, 2, dk(C.roadL, night, .4));
+        // 버스(오른쪽→왼쪽)·차(왼쪽→오른쪽)
+        const bx = W + 90 - ((sec * 44) % (W + 220)), bc = st.year < 2004 ? '#3a7d5c' : '#2f6fb0';
+        R(g, bx, 166, 70, 22, bc); R(g, bx, 166, 70, 4, C.white); R(g, bx + 66, 170, 4, 12, dk('#cfe2ea', night));
+        for (let k = 0; k < 6; k++) { R(g, bx + 5 + k * 10, 172, 8, 7, night > .4 ? C.win : C.glass); R(g, bx + 5 + k * 10, 172, 8, 2, night > .4 ? '#fff1c2' : C.glassL); }
+        R(g, bx + 8, 186, 8, 6, C.ink); R(g, bx + 54, 186, 8, 6, C.ink); R(g, bx + 10, 188, 4, 2, '#888'); R(g, bx + 56, 188, 4, 2, '#888');
+        const cx = ((sec * 68 + 120) % (W + 160)) - 80;
+        R(g, cx, 178, 40, 10, C.red); R(g, cx + 8, 172, 24, 7, C.red); R(g, cx + 10, 173, 9, 5, C.glass); R(g, cx + 21, 173, 9, 5, C.glass); R(g, cx + 10, 173, 9, 1, C.glassL);
+        R(g, cx + 5, 186, 7, 5, C.ink); R(g, cx + 28, 186, 7, 5, C.ink); R(g, cx + 7, 188, 3, 2, '#888'); R(g, cx + 30, 188, 3, 2, '#888'); R(g, cx + 38, 180, 2, 2, night > .4 ? C.lamp : '#f3d27a');
+        lamp(g, 40, night); lamp(g, 342, night);
+      }
+      // 행인
+      st.walkers.forEach((w, i) => { const x = ((w.x + sec * w.v) % (W + 40) + W + 40) % (W + 40) - 24; person(g, x, FOOT, { shirt: w.shirt, hair: w.hair, skirt: w.skirt, walk: 1, frame: Math.floor(sec * 4 + i) % 2 }); });
+    }
     // 주인공과 가족(장소 앞)
-    const bob = Math.floor(sec * 1.5) % 2, px = P.door || 96;
-    person(g, px, 80, { shirt: C.red, bob, frame: Math.floor(sec / 3) % 2 });
-    for (let k = 0; k < st.fam; k++) person(g, px + 8 + k * 8, 80, { shirt: [C.mustard, '#7a5c8e', C.teal, '#c9785a'][k], hair: k === 0 && st.year > 2012 ? C.hairG : C.hair, kid: k >= 2, bob: (bob + k) % 2 });
+    const bob = Math.floor(sec * 1.5) % 2, px = P.door || 150;
+    if (army) {   // 철책 순찰: 방한복·철모 병사 둘(주인공 포함)이 천천히 걷는다
+      const wx = ((sec * 6) % (W + 120)) - 60;
+      person(g, wx, FOOT - 6, { parka: 1, shirt: C.olive, pants: C.oliveD, helmet: 1, glove: '#3a3a32', scarf: '#3a3a32', walk: 1, frame: Math.floor(sec * 2) % 2 });
+      person(g, px, FOOT - 4, { parka: 1, shirt: C.olive, pants: C.oliveD, helmet: 1, glove: '#3a3a32', scarf: '#6b4b3a', bob });
+      if (Math.floor(sec * 1.2) % 3 === 0) { g.globalAlpha = .6; R(g, px + 15 * K, FOOT - 4 - 46, 4, 3, '#eef2f8'); g.globalAlpha = 1; }   // 입김
+      st.snow.forEach(s => { const y = (s.y + sec * s.v) % H, x = (s.x + Math.sin(sec + s.y) * 6 + W) % W; R(g, x, y, s.s, s.s, '#ffffff'); });   // 눈
+      return;
+    }
+    if (st.scene === 'wedding') {   // 신랑(정장)·신부(드레스), 가족은 옆에
+      person(g, px, FOOT, { shirt: '#22283a', pants: '#22283a', tie: '#f7f5ef', collar: 1, bob });
+      person(g, px + PW, FOOT, { dress: 1, long: 1, bob: (bob + 1) % 2 });
+      for (let k = 0; k < Math.min(2, st.fam); k++) person(g, px + PW * (2.4 + k), FOOT, { shirt: [C.mustard, '#8a6aa0'][k], skirt: k ? '#3b3550' : null, hair: st.year > 2008 ? C.hairG : C.hair, bob });
+      return;
+    }
+    if (st.baby) {   // 아기를 안은 배우자 + 유모차
+      person(g, px, FOOT, { shirt: C.red, pants: C.navy, bob });
+      person(g, px + PW, FOOT, { shirt: '#c9785a', skirt: '#4a4038', long: 1, baby: 1, bob: (bob + 1) % 2 });
+      const sx2 = px + PW * 2.2; R(g, sx2, FOOT - 22, 22, 10, '#7a5c8e'); R(g, sx2 + 2, FOOT - 28, 18, 6, '#8a6aa0'); R(g, sx2 + 20, FOOT - 30, 2, 10, C.ink); R(g, sx2 + 2, FOOT - 10, 5, 5, C.ink); R(g, sx2 + 15, FOOT - 10, 5, 5, C.ink);
+      return;
+    }
+    person(g, px, FOOT, Object.assign({ bob, frame: Math.floor(sec / 3) % 2 }, heroLook(st)));
+    const old = st.year > 2008 ? C.hairG : C.hair;
+    const famLook = [{ shirt: C.mustard, pants: '#4a4038', collar: 1, hair: old }, { shirt: '#8a6aa0', skirt: '#3b3550', long: 1, hair: old, blush: 1 }, { shirt: C.teal, pants: C.navy, kid: 1 }, { shirt: '#c9785a', skirt: '#7a5c8e', long: 1, kid: 1 }];
+    for (let k = 0; k < st.fam; k++) person(g, px + PW * (1 + k) - (k >= 2 ? 4 : 0), FOOT, Object.assign({ bob: (bob + k) % 2 }, famLook[k]));
   }
 
-  /* 장소 그림 — 각자 문 위치(door)를 갖는다 */
+  /* ── 장소(384×192, 바닥 BASE=148). 각자 사람이 설 자리(door) ── */
   const PLACE = {
-    office(g, st, sec, night) {                                         // 유리 사무실 빌딩
-      const x = 54, y = 18, w = 46, h = 56;
-      rect(g, x - 2, y - 2, w + 4, 2, C.ink); rect(g, x, y, w, h, mix(C.glassD, '#1e2a38', night * .8));
-      for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) { const on = night > .3 && st.lit[(r * 6 + c) % 97] < .6; rect(g, x + 2 + c * 7, y + 3 + r * 6, 5, 4, on ? C.win : mix(C.glass, '#3b4b5e', night)); }
-      rect(g, x + 18, y + h - 9, 10, 9, C.ink); rect(g, x + 19, y + h - 8, 8, 8, mix(C.glass, C.win, night));
-      rect(g, x + 14, y - 6, 18, 4, C.red); rect(g, x + 16, y - 5, 14, 2, C.white);
+    tower(g, st, sec, night) {                                          // 대기업: 커튼월 빌딩 + 로고 띠 + 회전문 + 가로수
+      const x = 116, y = 4, w = 104, h = 144;
+      R(g, x - 2, y, w + 4, h, C.ink); R(g, x, y + 2, w, h - 2, dk('#5e86a0', night, .8));
+      for (let i = 0; i < w; i += 2) R(g, x + i, y + 2, 1, h - 2, 'rgba(255,255,255,' + (0.04 + 0.06 * Math.sin(i / 9)).toFixed(3) + ')');
+      for (let rr = 0; rr < 30; rr++) for (let c = 0; c < 12; c++) { const on = night > .3 && st.lit[(rr * 12 + c) % 131] < .62, wx = x + 3 + c * 8.4, wy = y + 14 + rr * 4.2; R(g, wx, wy, 7, 3, on ? C.win : dk(C.glass, night, .8)); if (!on) R(g, wx, wy, 7, 1, dk(C.glassL, night, .8)); }
+      for (let c = 0; c <= 12; c++) R(g, x + 2 + c * 8.4, y + 12, 1, h - 30, '#2c3e4e');
+      if (night < .5) for (let k = 0; k < 3; k++) R(g, x + 10 + k * 30, y + 30 + k * 25, 24, 40, 'rgba(255,255,255,.12)');
+      R(g, x - 4, y - 2, w + 8, 4, '#2b2f36'); R(g, x + 30, y - 8, 8, 6, '#2b2f36'); R(g, x + 70, y - 6, 12, 4, '#2b2f36');
+      R(g, x, y + 4, w, 7, '#22325a'); R(g, x + 30, y + 6, 44, 3, C.white); R(g, x + 34, y + 6, 2, 3, C.red);
+      R(g, x, y + h - 18, w, 18, '#26313d'); R(g, x + 2, y + h - 16, w - 4, 14, dk('#7fa7bb', night, .5)); for (let c = 0; c < 8; c++) R(g, x + 2 + c * 12.5, y + h - 16, 1, 14, '#26313d');
+      const rot = Math.floor(sec * 2) % 4; R(g, x + 40, y + h - 16, 24, 16, C.ink); R(g, x + 42, y + h - 15, 20, 15, dk(C.glass, night, .4)); R(g, x + 44 + rot * 4, y + h - 15, 2, 15, C.ink);
+      R(g, x + 44, y + h - 22, 16, 4, C.mustard);
+      R(g, 234, 92, 40, 56, dk('#8e9aa3', night)); winGrid(g, 237, 96, 5, 9, 5, 4, 2.4, 2, night, st.lit, '#a9c6d4', 40);
+      tree(g, 88, BASE, night); tree(g, 286, BASE, night);
     },
-    factory(g, st, sec, night) {                                        // 톱니 지붕 공장 + 굴뚝 연기
-      const x = 40, y = 44, w = 80, h = 30;
-      rect(g, x, y, w, h, mix('#8c8270', '#2f3340', night * .7));
-      for (let k = 0; k < 4; k++) { for (let i = 0; i < 10; i++) rect(g, x + k * 20 + i, y - 10 + i, 1, 10 - i, mix('#6d655a', '#262a35', night * .7)); rect(g, x + k * 20 + 10, y - 10, 10, 10, mix('#8fb3c4', C.win, night)); }
-      rect(g, x + w - 12, y - 28, 7, 28, C.brickD); rect(g, x + w - 13, y - 30, 9, 3, C.ink);
-      for (let i = 0; i < 5; i++) { const p = ((sec * .5 + i * .2) % 1); const sy = y - 32 - p * 26, sx = x + w - 10 + Math.sin(p * 6 + i) * 4 + p * 10; g.globalAlpha = .7 * (1 - p); rect(g, sx, sy, 4 + p * 6, 3 + p * 3, night > .5 ? '#7b8190' : '#e2ddd3'); g.globalAlpha = 1; }
-      for (let k = 0; k < 6; k++) rect(g, x + 4 + k * 12, y + 8, 8, 6, night > .35 && st.lit[k] < .7 ? C.win : C.winOff);
-      rect(g, x + 34, y + h - 12, 12, 12, C.ink); rect(g, x + 35, y + h - 11, 10, 11, '#6a6f78');
+    office(g, st, sec, night) {                                         // 중견 사무실 빌딩: 7층 + 붉은 간판 + 유리 현관
+      const x = 108, y = 36, w = 116, h = 112;
+      R(g, x - 3, y - 4, w + 6, 4, C.ink); R(g, x, y, w, h, dk('#8a96a0', night, .75)); R(g, x + w - 4, y, 4, h, 'rgba(0,0,0,.15)');
+      for (let f = 0; f < 7; f++) { R(g, x, y + 4 + f * 14, w, 1, 'rgba(0,0,0,.2)'); winGrid(g, x + 6, y + 7 + f * 14, 9, 1, 9, 8, 3.2, 0, night, st.lit, C.glass, f * 9); }
+      R(g, x + 34, y - 14, 48, 10, C.red); R(g, x + 38, y - 11, 40, 4, C.white);
+      R(g, x + 42, BASE - 22, 32, 22, C.ink); R(g, x + 44, BASE - 20, 13, 20, dk(C.glass, night, .4)); R(g, x + 59, BASE - 20, 13, 20, dk(C.glass, night, .4)); R(g, x + 38, BASE - 26, 40, 4, '#2b2f36');
+      tree(g, 78, BASE, night); tree(g, 262, BASE, night);
     },
-    store(g, st, sec, night) {                                          // 차양 달린 동네 가게
-      const x = 64, y = 40, w = 54, h = 34;
-      rect(g, x, y, w, h, mix(C.cream, '#3a3d47', night * .6));
-      rect(g, x - 2, y - 6, w + 4, 6, C.navy); rect(g, x + 6, y - 5, w - 12, 4, C.white);
-      for (let k = 0; k < 9; k++) { rect(g, x - 2 + k * 6.6, y, 4, 6, k % 2 ? C.white : C.red); rect(g, x - 2 + k * 6.6, y + 6, 4, 1, k % 2 ? C.white : C.red); }
-      rect(g, x + 4, y + 11, 26, 16, C.ink); rect(g, x + 5, y + 12, 24, 14, night > .35 ? C.win : C.glass);
-      for (let k = 0; k < 4; k++) rect(g, x + 7 + k * 6, y + 20, 4, 5, [C.red, C.mustard, C.green, C.teal][k]);
-      rect(g, x + 36, y + 12, 12, 22, C.ink); rect(g, x + 37, y + 13, 10, 21, mix('#a07c55', '#5a4632', night * .6));
-      rect(g, x + w + 2, y + 18, 6, 16, C.green); rect(g, x + w + 3, y + 16, 4, 3, C.greenD);   // 화분
+    factory(g, st, sec, night) {                                        // 공장: 톱니 지붕 + 굴뚝 연기 + 셔터 + 지게차
+      const x = 70, y = 92, w = 176, h = 56;
+      R(g, x, y, w, h, dk('#8c8270', night)); R(g, x, y, w, 2, 'rgba(255,255,255,.15)');
+      for (let k = 0; k < 8; k++) { roof(g, x + k * 22, y - 16, 22, 11, dk('#6d655a', night)); R(g, x + k * 22 + 11, y - 15, 11, 15, night > .35 ? C.win : dk(C.glass, night)); R(g, x + k * 22 + 11, y - 15, 11, 1, C.glassL); }
+      R(g, x + w - 26, y - 58, 14, 58, dk(C.brickD, night)); for (let i = 0; i < 6; i++) R(g, x + w - 26, y - 52 + i * 9, 14, 1, 'rgba(0,0,0,.25)'); R(g, x + w - 28, y - 62, 18, 5, C.ink);
+      for (let i = 0; i < 7; i++) { const p = ((sec * .45 + i * .14) % 1), sy = y - 66 - p * 50, sx = x + w - 22 + Math.sin(p * 6 + i) * 8 + p * 22; g.globalAlpha = .7 * (1 - p); R(g, sx, sy, 8 + p * 14, 6 + p * 8, night > .5 ? '#7b8190' : '#e6e1d7'); g.globalAlpha = 1; }
+      winGrid(g, x + 8, y + 12, 10, 1, 10, 8, 6, 0, night, st.lit, '#8b9aa6', 3);
+      R(g, x + 60, BASE - 30, 40, 30, C.ink); for (let i = 0; i < 9; i++) R(g, x + 62, BASE - 28 + i * 3, 36, 2, dk('#9aa3ac', night));   // 셔터
+      R(g, x + 6, y + 30, 46, 6, C.mustard); R(g, x + 10, y + 32, 38, 2, C.ink);                                   // 현판
+      const fx = x + 120 + Math.sin(sec / 3) * 10; R(g, fx, BASE - 16, 18, 10, C.mustard); R(g, fx + 2, BASE - 26, 8, 10, dk('#2b2f36', night, .3)); R(g, fx + 16, BASE - 26, 2, 20, C.ink); R(g, fx + 18, BASE - 8, 8, 2, C.ink); R(g, fx + 1, BASE - 6, 5, 5, C.ink); R(g, fx + 11, BASE - 6, 5, 5, C.ink);   // 지게차
     },
-    school(g, st, sec, night) {                                         // 시계 달린 학교 + 깃발
-      const x = 36, y = 34, w = 96, h = 40;
-      rect(g, x, y, w, h, mix('#d9cdb4', '#3a3d47', night * .6)); rect(g, x - 2, y - 3, w + 4, 3, C.roof);
-      windows(g, x + 2, y + 4, w - 4, h - 16, 10, 3, mix(C.glass, C.winOff, night), night, st.lit);
-      rect(g, x + w / 2 - 6, y - 12, 12, 12, mix('#d9cdb4', '#3a3d47', night * .6)); rect(g, x + w / 2 - 4, y - 10, 8, 8, C.white);
-      const m = Math.floor(sec) % 60; rect(g, x + w / 2, y - 6, 1, 1, C.ink); rect(g, x + w / 2 + (m < 30 ? 0 : -2), y - 9 + (m % 2), 1, 3, C.ink);
-      rect(g, x + w / 2 - 8, y + h - 12, 16, 12, C.ink); rect(g, x + w / 2 - 7, y + h - 11, 14, 11, '#8a6e52');
-      rect(g, x + w + 8, y - 22, 1, 62, C.ink); const f = Math.floor(sec * 3) % 2;           // 깃대·깃발
-      rect(g, x + w + 9, y - 22, 10, 6, C.white); rect(g, x + w + 9 + (f ? 1 : 0), y - 16, 9 - (f ? 1 : 0), 1, C.white);
-      rect(g, x + w + 13, y - 20, 2, 2, C.red);
+    civic(g, st, sec, night) {                                          // 관공서: 박공 지붕 + 돌기둥 + 계단 + 깃발
+      const x = 92, y = 76, w = 172, h = 72;
+      roof(g, x - 8, y - 22, w + 16, 14, dk('#bfb5a1', night, .6)); R(g, x - 8, y - 8, w + 16, 8, dk('#cfc6b4', night, .6));
+      R(g, x, y, w, h, dk('#e2dccd', night, .6)); R(g, x + 70, y - 18, 32, 8, dk('#a39882', night, .6));
+      for (let k = 0; k < 8; k++) { R(g, x + 8 + k * 21, y + 4, 9, h - 12, dk('#f3efe5', night, .6)); R(g, x + 15 + k * 21, y + 4, 2, h - 12, 'rgba(0,0,0,.12)'); R(g, x + 6 + k * 21, y + 2, 13, 3, dk('#d8d0bf', night, .6)); }
+      for (let k = 0; k < 4; k++) R(g, x - 4 - k * 4, BASE - 8 + k * 2, w + 8 + k * 8, 2, dk('#bdb4a2', night, .6));
+      R(g, x + w / 2 - 10, BASE - 30, 20, 22, C.ink); R(g, x + w / 2 - 8, BASE - 28, 16, 20, dk('#6a5a46', night, .5));
+      flag(g, x + w + 16, y - 40, sec, [C.white, C.red, C.navy]);
     },
-    street(g, st, sec, night) {                                         // 골목 집들 + 전봇대
-      for (let k = 0; k < 3; k++) {
-        const x = 44 + k * 34, y = 48, w = 30, h = 26;
-        rect(g, x, y, w, h, mix(['#c9b79a', '#b7a58c', '#d4c4a8'][k], '#33363f', night * .65));
-        for (let i = 0; i < 8; i++) rect(g, x - 2 + i, y - 8 + i, w + 4 - i * 2, 1, mix(['#7a4c3c', '#5b5f4a', '#6c4a5a'][k], '#22252e', night * .6));
-        rect(g, x + 4, y + 6, 8, 7, C.ink); rect(g, x + 5, y + 7, 6, 5, night > .35 && st.lit[k] < .8 ? C.win : C.glass);
-        rect(g, x + 18, y + 12, 8, 14, C.ink); rect(g, x + 19, y + 13, 6, 13, '#7d5f44');
+    store(g, st, sec, night) {                                          // 동네 가게: 줄무늬 차양 + 간판 + 진열창 + 자판기 + 화분
+      const x = 112, y = 84, w = 132, h = 64;
+      R(g, x, y, w, h, dk(C.cream, night, .6)); R(g, x, y, w, 2, 'rgba(0,0,0,.12)');
+      R(g, x - 4, y - 16, w + 8, 14, C.navy); R(g, x + 16, y - 13, w - 32, 8, C.white); for (let i = 0; i < 6; i++) R(g, x + 22 + i * 15, y - 11, 8, 4, [C.red, C.navy][i % 2]);
+      for (let k = 0; k < 14; k++) { const c = k % 2 ? C.white : C.red; R(g, x - 4 + k * 10, y - 2, 10, 10, c); R(g, x - 4 + k * 10, y + 8, 10, 2, c); }
+      R(g, x + 8, y + 20, 56, 34, C.ink); R(g, x + 10, y + 22, 52, 30, night > .35 ? C.win : dk(C.glass, night)); R(g, x + 10, y + 22, 52, 2, C.glassL);
+      for (let k = 0; k < 6; k++) { R(g, x + 13 + k * 8, y + 40, 6, 10, [C.red, C.mustard, C.green, C.teal, '#c9785a', C.navy][k]); R(g, x + 13 + k * 8, y + 40, 6, 2, 'rgba(255,255,255,.35)'); }
+      R(g, x + 74, y + 18, 28, 46, C.ink); R(g, x + 76, y + 20, 24, 44, dk('#a07c55', night, .6)); R(g, x + 96, y + 42, 2, 4, C.mustard);
+      R(g, x + w + 6, y + 18, 18, 46, C.red); R(g, x + w + 8, y + 22, 14, 18, night > .3 ? '#fff6d8' : C.glassL); for (let i = 0; i < 3; i++) R(g, x + w + 9 + i * 4, y + 26, 3, 8, [C.teal, C.mustard, C.navy][i]);   // 자판기
+      for (const fx of [x - 18, x + w + 30]) { R(g, fx, BASE - 12, 14, 12, '#9a5a44'); for (let i = 0; i < 12; i++) R(g, fx + 2 + (i * 5) % 10, BASE - 24 + (i * 7) % 12, 4, 4, i % 3 ? C.green : '#e89aae'); }
+    },
+    school(g, st, sec, night) {                                         // 학교: 3층 + 시계탑 + 깃발 + 교문 + 나무
+      const x = 64, y = 70, w = 212, h = 78;
+      R(g, x, y, w, h, dk('#d9cdb4', night, .6)); R(g, x - 3, y - 5, w + 6, 5, dk(C.roof, night, .5));
+      for (let f = 0; f < 3; f++) { winGrid(g, x + 6, y + 8 + f * 20, 14, 1, 10, 12, 4.4, 0, night, st.lit, C.glass, f * 14); R(g, x, y + 22 + f * 20, w, 1, 'rgba(0,0,0,.12)'); }
+      const cx = x + w / 2; R(g, cx - 14, y - 30, 28, 30, dk('#d9cdb4', night, .6)); roof(g, cx - 18, y - 38, 36, 8, dk(C.roof, night, .5));
+      R(g, cx - 9, y - 26, 18, 18, C.white); R(g, cx - 9, y - 26, 18, 1, C.ink); const m = Math.floor(sec) % 60; R(g, cx, y - 17, 1, 1, C.ink); R(g, cx - 1 + (m < 30 ? 1 : -1), y - 23, 2, 7, C.ink); R(g, cx, y - 17, 6, 1, C.ink);
+      R(g, cx - 16, BASE - 26, 32, 26, C.ink); R(g, cx - 14, BASE - 24, 28, 24, dk('#8a6e52', night, .5)); R(g, cx - 1, BASE - 24, 2, 24, C.ink);
+      flag(g, x + w + 18, y - 30, sec, [C.white, C.red, C.navy]); tree(g, 30, BASE, night, 1);
+    },
+    hospital(g, st, sec, night) {                                       // 병원: 하얀 건물 + 빨간 십자 간판 + 차양 + 구급차
+      const x = 88, y = 40, w = 160, h = 108;
+      R(g, x, y, w, h, dk('#eef1f2', night, .6)); R(g, x - 3, y - 4, w + 6, 4, C.ink); R(g, x + w - 4, y, 4, h, 'rgba(0,0,0,.08)');
+      for (let f = 0; f < 6; f++) winGrid(g, x + 8, y + 22 + f * 13, 12, 1, 8, 8, 4.8, 0, night, st.lit, '#bcd3dd', f * 12);
+      R(g, x + w / 2 - 14, y + 2, 28, 16, '#fbfbfb'); R(g, x + w / 2 - 3, y + 4, 6, 12, C.red); R(g, x + w / 2 - 8, y + 7, 16, 6, C.red);
+      R(g, x + w / 2 - 26, BASE - 30, 52, 5, C.navy); R(g, x + w / 2 - 16, BASE - 25, 32, 25, C.ink); R(g, x + w / 2 - 14, BASE - 23, 13, 23, dk(C.glass, night, .4)); R(g, x + w / 2 + 1, BASE - 23, 13, 23, dk(C.glass, night, .4));
+      const bl = Math.floor(sec * 4) % 2, ax = x + w + 12; R(g, ax, BASE - 22, 50, 20, C.white); R(g, ax + 36, BASE - 30, 14, 10, C.white); R(g, ax, BASE - 14, 50, 3, C.red); R(g, ax + 18, BASE - 21, 6, 2, C.red); R(g, ax + 20, BASE - 23, 2, 6, C.red);
+      R(g, ax + 38, BASE - 28, 10, 6, dk(C.glass, night, .3)); R(g, ax + 6, BASE - 34, 8, 4, bl ? C.red : '#2f6fb0'); R(g, ax + 6, BASE - 4, 8, 6, C.ink); R(g, ax + 36, BASE - 4, 8, 6, C.ink);
+    },
+    apartment(g, st, sec, night) {                                      // 아파트 단지: 동 번호 + 베란다 줄 + 화단
+      for (let k = 0; k < 2; k++) {
+        const x = 72 + k * 132, y = 12 + k * 16, w = 108, h = BASE - y;
+        R(g, x, y, w, h, dk(['#e6dfd2', '#dcd5c8'][k], night, .65)); R(g, x, y, w, 5, dk('#8c3a33', night, .5)); R(g, x + w - 4, y, 4, h, 'rgba(0,0,0,.1)');
+        const fl = Math.floor((h - 12) / 9);
+        for (let r = 0; r < fl; r++) { winGrid(g, x + 4, y + 9 + r * 9, 6, 1, 14, 5, 3.4, 0, night, st.lit, C.glass, k * 50 + r * 6); R(g, x + 2, y + 15 + r * 9, w - 4, 2, dk('#b9b2a4', night, .6)); }
+        R(g, x + w / 2 - 14, y + 6, 28, 1, 'rgba(0,0,0,0)'); R(g, x + 8, y - 6, 26, 6, dk('#8c3a33', night, .5)); R(g, x + 12, y - 4, 4, 2, C.white); R(g, x + 18, y - 4, 4, 2, C.white); R(g, x + 24, y - 4, 4, 2, C.white);   // 동 번호판
       }
-      rect(g, 36, 30, 2, 44, '#4a3b30'); rect(g, 30, 33, 14, 1, C.ink);
-      g.strokeStyle = C.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 36); g.quadraticCurveTo(18, 40 + Math.sin(sec) * .5, 37, 34); g.quadraticCurveTo(110, 42, W, 33); g.stroke();
+      for (let k = 0; k < 6; k++) { R(g, 14 + k * 64, BASE - 10, 30, 10, dk(C.greenD, night, .7)); for (let i = 0; i < 8; i++) R(g, 16 + k * 64 + i * 3.4, BASE - 14 + (i % 2) * 2, 4, 5, dk(C.green, night, .7)); }
+    },
+    park(g, st, sec, night) {                                           // 공원: 잔디 + 큰 나무 + 벤치 + 분수 + 비둘기
+      R(g, 0, 112, W, 36, dk('#8fae6e', night, .7)); for (let x = 0; x < W; x += 5) R(g, x, 112 + (x * 7) % 34, 1, 2, dk('#7a9a5c', night, .7));
+      for (let k = 0; k < 6; k++) tree(g, 10 + k * 68, BASE - 4, night, 1);
+      R(g, 180, 128, 44, 3, '#7d5f44'); R(g, 180, 122, 44, 3, '#7d5f44'); R(g, 182, 131, 2, 9, C.ink); R(g, 220, 131, 2, 9, C.ink);
+      R(g, 270, 128, 40, 8, dk('#a8b3bd', night)); R(g, 286, 112, 8, 16, dk('#a8b3bd', night)); for (let i = 0; i < 6; i++) { const p = (sec * .8 + i / 6) % 1; R(g, 290 + Math.sin(i) * p * 14, 112 - Math.sin(p * Math.PI) * 14, 2, 2, '#cfe7f3'); }
+      for (let i = 0; i < 4; i++) { const hop = Math.floor(sec * 2 + i) % 3 === 0 ? 2 : 0; R(g, 236 + i * 9, 142 - hop, 6, 4, '#8a8f9a'); R(g, 241 + i * 9, 141 - hop, 2, 2, '#6a6f7a'); }
+    },
+    farm(g, st, sec, night) {                                           // 귀농: 논밭 + 기와 시골집 + 허수아비 + 경운기
+      R(g, 0, 104, W, 44, dk('#a6b65c', night, .7)); for (let y = 108; y < 148; y += 5) R(g, 0, y, W, 2, dk('#7f8f3e', night, .7));
+      const hx = 236; R(g, hx, 96, 70, 40, dk('#e8dcc4', night, .6)); roof(g, hx - 10, 82, 90, 14, dk('#4a5560', night, .5)); R(g, hx - 12, 94, 94, 3, dk('#3a444e', night, .5));
+      R(g, hx + 10, 106, 16, 12, night > .35 ? C.win : dk(C.glass, night)); R(g, hx + 40, 110, 18, 26, dk('#7d5f44', night, .5)); R(g, hx - 4, 136, 78, 3, dk('#b9ab90', night, .5));
+      R(g, 60, 100, 2, 38, '#7d5f44'); R(g, 48, 108, 26, 2, '#7d5f44'); R(g, 54, 94, 14, 8, '#e8c66a'); R(g, 56, 102, 10, 10, '#c9785a'); R(g, 52, 92, 18, 3, '#d8c48a');   // 허수아비
+      const tx = ((sec * 10) % (W + 80)) - 40; R(g, tx, BASE - 18, 30, 12, C.red); R(g, tx + 20, BASE - 28, 10, 10, dk(C.glass, night, .3)); R(g, tx + 2, BASE - 8, 10, 10, C.ink); R(g, tx + 22, BASE - 6, 7, 7, C.ink); R(g, tx + 4, BASE - 6, 6, 6, '#666');
+    },
+    street(g, st, sec, night) {                                         // 골목: 기와·슬래브 집 세 채 + 전봇대 + 전깃줄
+      for (let k = 0; k < 3; k++) {
+        const x = 84 + k * 70, y = 96, w = 62, h = 52, c = ['#c9b79a', '#b7a58c', '#d4c4a8'][k];
+        R(g, x, y, w, h, dk(c, night, .65)); R(g, x, y + h - 10, w, 10, dk('#9a8a70', night, .65));
+        roof(g, x - 6, y - 16, w + 12, 16, dk(['#7a4c3c', '#5b5f4a', '#6c4a5a'][k], night, .6)); for (let i = 0; i < 6; i++) R(g, x - 4 + i * 12, y - 4, 1, 4, 'rgba(0,0,0,.25)');
+        R(g, x + 8, y + 12, 18, 14, C.ink); R(g, x + 10, y + 14, 14, 10, night > .35 && st.lit[k] < .8 ? C.win : dk(C.glass, night)); R(g, x + 16, y + 14, 1, 10, C.ink);
+        R(g, x + 36, y + 22, 18, 30, C.ink); R(g, x + 38, y + 24, 14, 28, dk(['#7d5f44', '#4a6a8a', '#8a5a44'][k], night, .5)); R(g, x + 48, y + 38, 2, 2, C.mustard);
+      }
+      R(g, 64, 56, 4, 92, dk('#4a3b30', night, .4)); R(g, 52, 62, 28, 2, C.ink); R(g, 56, 70, 20, 2, C.ink);
+      g.strokeStyle = C.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 70); g.quadraticCurveTo(34, 78 + Math.sin(sec) * .6, 66, 64); g.quadraticCurveTo(220, 82, W, 62); g.stroke();
+      g.beginPath(); g.moveTo(0, 74); g.quadraticCurveTo(34, 82, 66, 70); g.quadraticCurveTo(220, 88, W, 68); g.stroke();
+    },
+    army(g, st, sec, night) {                                           // 철책 근무: 눈 덮인 능선 + 이중 철책 + 지뢰 표지 + 초소 + 탐조등
+      const fy = x => 128 + Math.round(Math.sin(x / 50) * 6);
+      for (let x = 0; x < W; x++) { const t = fy(x) + 8; R(g, x, t, 1, H - t, dk('#e4eaf3', night, .45)); R(g, x, t, 1, 1, '#ffffff'); }
+      for (let i = 0; i < 140; i++) R(g, (i * 53) % W, 144 + (i * 29) % 48, 2, 1, dk('#c7d0e0', night, .4));
+      if (night > .3) { g.globalAlpha = .2 * night; g.fillStyle = '#fff6c9'; g.beginPath(); g.moveTo(319, 97); const sw = Math.sin(sec / 4) * 50; g.lineTo(150 + sw, 22); g.lineTo(170 + sw, 14); g.closePath(); g.fill(); g.globalAlpha = 1; }
+      for (let x = 4; x < W; x += 22) { const y = fy(x); R(g, x, y - 34, 2, 38, '#5c6168'); R(g, x - 3, y - 38, 2, 5, '#5c6168'); R(g, x + 3, y - 38, 2, 5, '#5c6168'); R(g, x, y - 34, 2, 1, '#e9eef6'); }
+      for (let k = 0; k < 6; k++) for (let x = 0; x < W; x += 2) R(g, x, fy(x) - 30 + k * 5, 1, 1, '#8a9099');
+      for (let x = 0; x < W; x += 4) { const y = fy(x) - 40; R(g, x, y + (x % 8 ? 0 : 1), 3, 1, '#9aa1aa'); R(g, x + 1, y - 1, 1, 1, '#9aa1aa'); }
+      for (let x = 0; x < W; x += 6) R(g, x, fy(x) - 35, 4, 1, 'rgba(255,255,255,.7)');
+      for (const sx of [70, 240]) { const y = fy(sx); R(g, sx + 5, y - 18, 2, 16, '#5c6168'); g.fillStyle = '#c0261c'; g.beginPath(); g.moveTo(sx, y - 18); g.lineTo(sx + 12, y - 18); g.lineTo(sx + 6, y - 29); g.closePath(); g.fill(); R(g, sx + 5, y - 26, 2, 4, '#fff'); R(g, sx + 5, y - 21, 2, 1, '#fff'); }
+      R(g, 300, 94, 40, 42, dk('#4a5242', night, .4)); R(g, 296, 90, 48, 5, '#2f3329'); R(g, 294, 87, 52, 4, '#f4f7fb'); R(g, 308, 102, 24, 12, night > .2 ? C.lamp : dk(C.glass, night)); R(g, 319, 102, 2, 12, '#2f3329');
+      R(g, 314, 120, 12, 16, C.ink); R(g, 316, 94, 6, 6, '#9aa1aa'); R(g, 318, 96, 2, 2, night > .3 ? '#fff6c9' : '#c9c2b0'); R(g, 344, 100, 3, 36, '#5c6168');
+    },
+    wedding(g, st, sec, night) {                                        // 예식장: 하얀 건물 + 꽃 아치 + 레드카펫 + 꽃가루
+      const x = 92, y = 56, w = 200, h = 92;
+      R(g, x, y, w, h, dk('#f6f0e8', night, .5)); R(g, x - 4, y - 8, w + 8, 8, dk('#e8c9cf', night, .5)); R(g, x + 60, y - 18, 80, 10, dk('#e8c9cf', night, .5)); R(g, x + 70, y - 15, 60, 4, C.white);
+      for (let k = 0; k < 8; k++) { R(g, x + 10 + k * 24, y + 12, 14, 24, night > .35 ? C.win : '#d7e6ee'); R(g, x + 10 + k * 24, y + 12, 14, 2, C.white); R(g, x + 16 + k * 24, y + 12, 2, 24, dk('#e8d8c8', night, .4)); }
+      const ax = x + w / 2; for (let i = 0; i < 30; i++) { const a = i / 29 * Math.PI; R(g, ax + Math.cos(a) * 34 - 3, BASE - 14 - Math.sin(a) * 36, 6, 6, ['#e89aae', '#fbf8f2', '#f3d27a'][i % 3]); }
+      R(g, ax - 12, BASE - 34, 24, 34, dk('#c99a2e', night, .4)); R(g, ax - 1, BASE - 34, 2, 34, '#a07a1e');
+      R(g, ax - 18, BASE, 36, 16, '#a8231b'); R(g, ax - 18, BASE, 36, 1, '#c84a3b');                                   // 레드카펫
+      for (let k = 0; k < 6; k++) { R(g, x + 10 + k * 34, BASE - 8, 12, 8, C.green); R(g, x + 12 + k * 34, BASE - 12, 8, 4, k % 2 ? '#e89aae' : '#f3d27a'); }
+      for (let i = 0; i < 40; i++) { const p = ((sec * .22 + i * .07) % 1); R(g, (i * 37 + Math.sin(sec + i) * 10) % W, p * 160, 2, 2, ['#e89aae', '#f3d27a', '#ffffff', '#a8d8c8'][i % 4]); }
     }
   };
-  PLACE.office.door = 74; PLACE.factory.door = 78; PLACE.store.door = 102; PLACE.school.door = 80; PLACE.street.door = 64;
+  PLACE.tower.door = 138; PLACE.office.door = 134; PLACE.factory.door = 116; PLACE.civic.door = 150; PLACE.store.door = 196; PLACE.school.door = 120;
+  PLACE.hospital.door = 130; PLACE.apartment.door = 120; PLACE.park.door = 150; PLACE.farm.door = 110; PLACE.street.door = 110; PLACE.army.door = 170; PLACE.wedding.door = 150;
 
   const live = new WeakMap(); let running = false;
   const reduce = () => { try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -6689,8 +6997,9 @@ const PXS = (function () {
     running = true; requestAnimationFrame(frame);
   }
   function html(run, sceneKey, withN) {
-    const key = [sceneKey, run.year, withN, run.seed].join('|');
-    return `<canvas class="pxscene" width="${W}" height="${H}" data-scene="${esc(sceneKey)}" data-year="${run.year}" data-with="${withN}" data-seed="${esc(run.seed)}" data-key="${esc(key)}" role="img" aria-label="${run.year}년 장면">${ART.banner(sceneKey, { year: run.year })}</canvas>`;
+    const age = (run.age || 27) + ((run.year || 1997) - 1997);
+    const key = [sceneKey, run.year, withN, run.seed].join('|');   // 같은 열쇠면 그리던 캔버스를 그대로 이어 쓴다
+    return `<canvas class="pxscene" width="${W}" height="${H}" data-scene="${esc(sceneKey)}" data-year="${run.year}" data-with="${withN}" data-age="${age}" data-seed="${esc(run.seed)}" data-key="${esc(key)}" role="img" aria-label="${run.year}년 장면">${ART.banner(sceneKey, { year: run.year })}</canvas>`;
   }
   return { kick, html, W, H };
 })();
