@@ -1529,6 +1529,12 @@ html.stage-open,html.stage-open body{overflow:hidden}
 #s-a-play.stage .ph-sticky{position:relative}
 #s-a-play.stage .agehead .agebar{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;border-radius:0;background:rgba(25,21,16,.1)}
 #s-a-play.stage .agehead .agebar i{height:100%;background:var(--stamp,#a8231b);transition:width .9s linear}
+
+/* 2026-12-10: PC 두 열(≥1100px) — 선택 카드는 왼쪽 열 폭에 맞춰 장면 아래에 뜨고, 화면 전체를 어둡게 하지 않으며 오른쪽 정보 구역은 그대로 보이고 스크롤된다 */
+@media (min-width:1100px){
+  #s-a-play.stage.stage-wide #a-main:not(:empty){left:var(--stage-left,0);right:auto;width:var(--stage-w,100%);padding:0 0 20px;background:none}
+  #s-a-play.stage.stage-wide #a-main>*{max-width:none}
+}
 </style>
 </head>
 <body>
@@ -5693,7 +5699,10 @@ function stageSyncA() {
     const sc = scr.querySelector('.scenecard'), bar = scr.querySelector('.ph-sticky');
     const top = sc ? Math.max(56, sc.getBoundingClientRect().bottom + 2) : (bar ? bar.getBoundingClientRect().bottom : 56);
     scr.style.setProperty('--stage-top', Math.round(Math.min(top, window.innerHeight * 0.5)) + 'px');   // 짧은 카드는 그림 바로 아래부터 — 장면은 늘 보인다(화면 절반보다 아래로는 안 내려감)
-    document.documentElement.classList.toggle('stage-open', open);
+    const pm = scr.querySelector('.playmain'), wide = window.innerWidth >= 1100 && pm;   // PC 두 열: 선택 카드는 왼쪽 열 안에서만(오른쪽 정보 구역을 덮지 않게)
+    if (wide) { const r = pm.getBoundingClientRect(); scr.style.setProperty('--stage-left', Math.round(r.left) + 'px'); scr.style.setProperty('--stage-w', Math.round(r.width) + 'px'); }
+    scr.classList.toggle('stage-wide', !!wide);
+    document.documentElement.classList.toggle('stage-open', open && !wide);
     const card = main.firstElementChild, key = open && A ? (A.phaseA + ':' + A.year + ':' + ((turnOf(A) || {}).id || '')) : '';
     if (card && key && UI.unfoldKey !== key) { UI.unfoldKey = key; card.classList.add('unfold'); }
     if (!open) UI.unfoldKey = '';
@@ -6329,6 +6338,8 @@ function continueA() {
   if (run.phaseA === 'flow' || run.phaseA === 'focus') feedFollowA(true);
   schedulePlayA();
 }
+/* 창 크기가 바뀌면(폴드 펼치기·PC 창 조절) 무대 자리를 다시 잰다 */
+try { if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { try { if (stageOnA()) stageSyncA(); } catch (e) { } }); } catch (e) { }
 
 /* ── 기초 인생 이벤트 판정 ────────────────────────── */
 function tagOfChoiceA(id) {
