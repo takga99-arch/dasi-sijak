@@ -1572,6 +1572,29 @@ html.stage-open,html.stage-open body{overflow:hidden}
   .intro .in-end{left:calc(100% + 40px);right:auto;width:500px;top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 48px);overflow-y:auto;box-sizing:border-box;padding:30px 30px 26px;background:#efe6d3;border-radius:6px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
   .intro .in-end h1{font-size:28px}
 }
+
+/* 결과 카드 저절로 넘어가기: '계속' 버튼 아래 줄이 차오른다 */
+#s-a-play .verdict .btn-row .btn[data-act=aNext]{position:relative;overflow:hidden}
+#s-a-play .verdict .vauto{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.55;transform-origin:left;animation:vautoFill linear both}
+@keyframes vautoFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#s-a-play .verdict .vauto-note{display:block;margin-top:6px;font:500 12px/1.4 var(--f-sans);color:var(--ink-3,#8a7f6a)}
+@media (prefers-reduced-motion:reduce){#s-a-play .verdict .vauto{animation:none;opacity:0}}
+/* PC 양옆 지난 기록: 열의 남은 높이를 채우고 그 안에서 스크롤 */
+.pc-log{display:none}
+@media (min-width:1100px){
+  html.pc-play #s-a-play .playside{display:flex;flex-direction:column;position:sticky;top:12px;overflow-y:auto}
+  html.pc-play #s-a-play .pc-log{display:flex;flex-direction:column;flex:1 1 auto;min-height:260px;background:var(--pg-card,#fbf6ea);border:1px solid var(--ink,#1a1712);border-radius:8px;padding:12px 14px;box-sizing:border-box;font-family:var(--f-sans)}
+  html.pc-play #s-a-play .pc-log h3{margin:0 0 8px;font:700 16px/1.3 var(--f-sans);display:flex;justify-content:space-between;align-items:baseline}
+  html.pc-play #s-a-play .pc-log h3 span{font:500 12px/1 var(--f-sans);color:var(--ink-3,#8a7f6a)}
+  html.pc-play #s-a-play .pc-log ol{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 auto;min-height:0;scrollbar-width:thin}
+  html.pc-play #s-a-play .pc-log li{padding:8px 0;border-top:1px dashed var(--pg-line,#d8ccb0)}
+  html.pc-play #s-a-play .pc-log li:first-child{border-top:0}
+  html.pc-play #s-a-play .pc-log .pl-y{display:block;font:600 11px/1.3 var(--f-sans);color:var(--ink-3,#8a7f6a);margin-bottom:2px}
+  html.pc-play #s-a-play .pc-log p{margin:0;font-size:14px;line-height:1.55}
+  html.pc-play #s-a-play .pc-log li.star p,html.pc-play #s-a-play .pc-log li.k-turn p,html.pc-play #s-a-play .pc-log li.k-mile p{font-weight:700}
+  html.pc-play #s-a-play .pc-log small{display:block;margin-top:2px;font-size:12px;color:#3d6b4f}
+  html.pc-play #s-a-play .pc-log .pl-empty{margin:0;font-size:13px;color:var(--ink-3,#8a7f6a)}
+}
 </style>
 </head>
 <body>
@@ -3681,7 +3704,7 @@ function verdictHTML(run, p) {
     ${p.applied.echo ? `<div class="bf"><b>그날의 한 줄</b>${esc(p.applied.echo)}</div>` : ''}
     ${p.bft ? `<div class="bf"><b>나비효과</b>${esc(p.bft)}</div>` : ''}
     ${p.caught ? `<div class="bf"><b>발각</b>1997년에 스마트폰이 보였다. 평판 -30, ‘사기꾼’ 루머가 돈다.</div>` : ''}
-    <div class="btn-row"><button class="btn" data-act="aNext">계속 →</button></div>
+    <div class="btn-row"><button class="btn" data-act="aNext">계속 →${UI.verdictMs ? `<i class="vauto" style="animation-duration:${UI.verdictMs}ms"></i>` : ''}</button>${UI.verdictMs ? '<span class="vauto-note">잠시 후 저절로 넘어갑니다 · 카드를 누르면 멈춤</span>' : ''}</div>
   </div>`;
 }
 function gapNarrative(g) {
@@ -5701,7 +5724,7 @@ function feedItemsA(out) { return out.join('') || '<li class="feed-row"><p>아�
 function dailyReaderHTMLA(run) {
   const rows = dailyEntriesA(run);
   const waiting = run.phaseA !== 'flow';
-  const status = waiting ? (run.phaseA === 'verdict' ? '결과를 읽고 계속하면 이어집니다' : run.phaseA === 'focus' ? '올해의 초점을 고르면 한 해가 흐릅니다' : '선택을 기다리는 동안 일상은 멈춥니다')
+  const status = waiting ? (run.phaseA === 'verdict' ? (UI.verdictMs && !UI.verdictHold ? '결과를 보여 준 뒤 저절로 이어집니다' : '결과를 읽고 계속하면 이어집니다') : run.phaseA === 'focus' ? '올해의 초점을 고르면 한 해가 흐릅니다' : '선택을 기다리는 동안 일상은 멈춥니다')
     : UI.dailyHistory ? '지난 일상을 읽는 동안 멈춤' : speedNow() ? '문장 길이에 맞춰 천천히 흐릅니다' : '일시정지 · 다음으로 한 줄씩';
   return '<div class="daily-top"><h2>오늘의 일상</h2><span>' + run.year + '년</span></div>' + feedHTMLA(run) +
     '<p class="daily-status" role="status">' + status + '</p>' +
@@ -5798,7 +5821,7 @@ function stepToDailyA(run) {
 }
 function speedBarFlow() {
   const sp = speedNow(), run = A, waiting = !run || run.phaseA !== 'flow' || UI.dailyHistory;
-  return '<div class="speedbar reader-speed ctlrow' + (run && run.phaseA !== 'flow' ? ' waiting' : '') + '">' + (run && run.phaseA !== 'flow' ? '<span class="waitnote">' + (run.phaseA === 'focus' ? '올해의 초점을 고르세요' : run.phaseA === 'verdict' ? '결과를 읽고 계속을 누르세요' : '선택을 기다리는 동안 멈춤') + '</span>' : '') +
+  return '<div class="speedbar reader-speed ctlrow' + (run && run.phaseA !== 'flow' ? ' waiting' : '') + '">' + (run && run.phaseA !== 'flow' ? '<span class="waitnote">' + (run.phaseA === 'focus' ? '올해의 초점을 고르세요' : run.phaseA === 'verdict' ? (UI.verdictMs && !UI.verdictHold ? '결과를 보여 준 뒤 저절로 넘어갑니다' : '결과를 읽고 계속을 누르세요') : '선택을 기다리는 동안 멈춤') + '</span>' : '') +
     '<button class="playbtn" data-act="dailyToggle" data-sp="0" aria-label="' + (sp ? '멈춤' : '재생') + '"' + (waiting ? ' disabled' : '') + '>' + (sp ? '❚❚' : '▶') + '</button>' +
     '<div class="seg">' + [1,2,4,8,16].map(v => '<button class="segbtn ' + (sp === v ? 'on' : '') + '" data-sp="' + v + '" aria-label="배속 ' + v + '배">' + v + '×</button>').join('') + '</div>' +
     '<button class="nextbtn" data-act="dailyNext"' + (waiting ? ' disabled' : '') + ' aria-label="다음 일상">다음 »</button>' +
@@ -6359,14 +6382,16 @@ function actAFlow(choiceId) {
   UI.pending = res;
   SND.stamp();
   saveRun();
+  verdictPlanA(res);
   renderAPlayFlow();
+  verdictAutoA();
   // 2026-12-09: 결과는 늘 같은 자리 — 결과 카드 머리를 고정 줄 바로 아래에 맞춘다(어느 선택지를 눌렀든 같은 위치).
   cardToTopA('#a-main .verdictwrap');
   return res;
 }
 function continueA() {
   const run = ensureRunA(A); if (!run || run.phaseA !== 'verdict') return;
-  stopAutoDecideA();
+  stopAutoDecideA(); verdictClearA();
   UI.pending = null;
   closeVerdictA(run);
   SND.page();
@@ -6398,8 +6423,37 @@ function pcLayoutA() {
     Array.from(left.children).forEach(c => { if (c !== st) c.remove(); });
     if (st && st.parentNode !== left) left.insertBefore(st, left.firstChild);
     PC_LEFT.forEach(k => { const p = side.querySelector('.sidepanel[data-side="' + k + '"]'); if (p) left.appendChild(p); });
-    grid.querySelectorAll('.sidepanel').forEach(p => { const k = p.dataset.side; if (!(UI.sideOpen && UI.sideOpen[k] === false)) p.open = true; });   // PC는 자리가 넉넉하니 다 펼친다(접은 것은 그대로)
+    grid.querySelectorAll('.sidepanel').forEach(p => { const k = p.dataset.side; if (!(UI.sideOpen && UI.sideOpen[k] === false)) p.open = true; });
+    if (A) { left.insertAdjacentHTML('beforeend', pcLogHTMLA(A, 'daily')); side.insertAdjacentHTML('beforeend', pcLogHTMLA(A, 'deeds')); }   // PC는 자리가 넉넉하니 다 펼친다(접은 것은 그대로)
   } catch (e) { }
+}
+
+/* 2026-12-10: 선택 결과는 보여 주고 저절로 넘어간다(글 길이에 맞춰 2.6~6.5초, 빠른 배속일수록 짧게).
+   '계속'을 누르면 바로, 카드를 누르면 멈춘다. 시간을 멈춰 둔(배속 0) 상태에서는 기다린다. */
+function verdictPlanA(res) {
+  verdictClearA(); UI.verdictHold = false;
+  if (typeof setTimeout !== 'function' || speedNow() === 0) { UI.verdictMs = 0; return; }
+  const ap = (res && res.applied) || {}, len = String(ap.note || '').length + String(ap.echo || '').length;
+  const sp = Math.min(4, Math.max(1, speedNow() || 1));
+  UI.verdictMs = Math.round(Math.max(2600, Math.min(6500, 1800 + len * 45)) / Math.sqrt(sp));
+}
+function verdictAutoA() {
+  if (!UI.verdictMs || !A || A.phaseA !== 'verdict' || UI.verdictHold) return;
+  const run = A;
+  UI.verdictTimer = setTimeout(() => { UI.verdictTimer = null; if (A === run && A.phaseA === 'verdict' && !UI.verdictHold && UI.screen === 'a-play') continueA(); }, UI.verdictMs);
+}
+function verdictClearA() { if (UI.verdictTimer) clearTimeout(UI.verdictTimer); UI.verdictTimer = null; UI.verdictMs = 0; }
+function verdictHoldA() {
+  UI.verdictHold = true; if (UI.verdictTimer) clearTimeout(UI.verdictTimer); UI.verdictTimer = null;
+  try { document.querySelectorAll('#a-main .vauto, #a-main .vauto-note').forEach(n => n.remove()); } catch (e) { }
+}
+/* PC 양옆 아래: 지난 기록 — 왼쪽은 지난 일상, 오른쪽은 지난 결정과 변화(최근 것이 위) */
+function pcLogHTMLA(run, kind) {
+  const isDaily = kind === 'daily';
+  const rows = (run.log || []).filter(e => isDaily ? (e.k === 'tick' || e.k === 'mile') : (['turn', 'life', 'lturn', 'spend'].indexOf(e.k) >= 0 || (e.k === 'stat' && e.star))).slice(-80).reverse();
+  return `<section class="pc-log" data-pclog="${kind}" aria-label="${isDaily ? '지난 일상' : '지난 결정과 변화'}"><h3>${isDaily ? '지난 일상' : '지난 결정과 변화'}<span>${rows.length}</span></h3>` +
+    (rows.length ? '<ol>' + rows.map(e => `<li class="k-${esc(e.k)}${e.star ? ' star' : ''}"><span class="pl-y">${e.y}년${e.age ? ' · ' + e.age + '세' : ''}</span><p>${esc(String(e.t || '').replace(/\s+/g, ' '))}</p>${e.fx ? `<small>${esc(e.fx)}</small>` : ''}</li>`).join('') + '</ol>'
+      : `<p class="pl-empty">${isDaily ? '한 해가 흐르면 일상이 여기에 쌓입니다.' : '갈림길을 지나면 여기에 남습니다.'}</p>`) + '</section>';
 }
 
 /* ── 기초 인생 이벤트 판정 ────────────────────────── */
@@ -6605,6 +6659,7 @@ function bindAFlow() {
     if (!b) {
       const card = ev.target.closest('.nowcard');
       if (card && UI.autoTimer) { stopAutoDecideA(); toast('자동 결정을 멈췄습니다'); }
+      if (card && UI.verdictTimer) { verdictHoldA(); toast('결과 카드를 멈췄습니다 — 계속을 누르세요'); }
       return;
     }
     // 휴대폰에서 스크롤하다 잘못 눌러도 바로 정해지지 않게: 한 번 누르면 고르고, '이걸로 정한다'(또는 같은 선택지 한 번 더)로 확정
