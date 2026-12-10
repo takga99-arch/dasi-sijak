@@ -1365,6 +1365,14 @@ html.brief #s-a-play .choice-card .scene{font-size:16px;line-height:1.7}
 .rival-coda ul{margin:4px 0 10px;padding:10px 0 0 18px;border-top:1px dashed rgba(239,230,211,.3)}
 .rival-coda li{font:400 14px/1.6 var(--f-sans);color:#cfc3a8;margin:0 0 4px}
 .rival-coda .rc-line{font:700 15px/1.6 var(--f-sans);color:#f0b8a8;margin:6px 0 0}
+
+/* 빠른 시작 · 한 판 길이 고르기 (2026-12-10) */
+.intro .in-pace{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.intro .in-pace button{min-height:56px;text-align:left;padding:8px 12px;border:1px solid var(--rule);background:var(--paper-4);border-radius:2px;color:var(--ink)}
+.intro .in-pace button b{display:block;font:700 16px/1.3 var(--f-sans)}
+.intro .in-pace button small{display:block;font:400 12px/1.4 var(--f-sans);color:var(--ink-3);margin-top:2px}
+.intro .in-pace button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.intro .in-pace button.on small{color:#cfc3a8}
 </style>
 </head>
 <body>
@@ -2466,6 +2474,7 @@ function newRunA(seed, opt) {
     foresightTurn: -1, paperUsed: false, exposed: false,
     startYear: 1997, finish: null, map: null,
     detail: opt.detail || 'mid', maxTier: TIER[opt.detail || 'mid'],
+    pace: opt.pace === 'short' ? 'short' : 'long',   // 한 판 길이: short(약 20분) · long(약 45분, 예전 그대로)
     diff: opt.diff || 'normal', region: opt.region || 'seoul',
     rules: opt.rules || (typeof rulesModeA === 'function' ? rulesModeA() : 'choice')   // 'choice'(선택판) | 'dice'(주사위판)
   };
@@ -3109,7 +3118,7 @@ const PERK_SETS = [
   { label: '비우고 시작', note: '특전 없이', ids: [] }
 ];
 function renderASetup() {
-  const d = UI.temp.a = UI.temp.a || { age: 27, status: 'office', capital: 300, detail: 'mid', diff: 'normal', region: 'seoul', perks: [], seed: seed8(), brief: (function () { try { return /[?&]brief=1(&|$)/.test(location.search || ''); } catch (e) { return false; } })() };   // 2026-12-09: 특전은 직접 고르게(미리 채워 두지 않음)
+  const d = UI.temp.a = UI.temp.a || { age: 27, status: 'office', capital: 300, detail: 'mid', pace: 'short', diff: 'normal', region: 'seoul', perks: [], seed: seed8(), brief: true };   // 2026-12-10: 기본은 한 판 약 20분(짧은 글·핵심 사건)   // 2026-12-09: 특전은 직접 고르게(미리 채워 두지 않음)
   const pars = rosterParents(d), extraPt = pars.length ? Math.max.apply(null, pars.map(e => (e.bonus && e.bonus.perkPt) || 0)) : 0;
   const used = perkPt(d.perks), left = 10 + extraPt - used;
   const countOf = lv => TURNS.filter(t => (t.tier || 1) <= TIER[lv]).length;
@@ -3123,8 +3132,9 @@ function renderASetup() {
     <p class="aside-note" style="margin:-6px 0 4px">1997~2026, 수능·첫 취업·이직·연애·상견례·결혼·신혼집·출산·육아·자녀 교육·건강검진·부모님 병환·횡재·보증·이사 같은 기초 인생의 갈림길과, 자격증·강아지·아버지 가게처럼 몇 해에 걸쳐 이어지는 이야기까지 <b>인생 카드 ${LIFE.length}장</b>이 나이에 맞춰 찾아옵니다.</p>
 
     ${rosterSetupHTML(d)}
-    <div class="sec-label" style="margin-top:6px">글 분량</div>
-    <div class="opts">${[[false, '보통', '장면과 기록을 모두'], [true, '짧게', '핵심만 짧게']].map(([v, l, n]) => `<button class="opt ${!!d.brief === v ? 'on' : ''}" data-setbrief="${v ? 1 : 0}">${l}<small>${n}</small></button>`).join('')}</div>
+    <div class="sec-label" style="margin-top:6px">한 판 길이</div>
+    <div class="opts">${[['short', '20분 압축판', '짧은 글 · 생활 결정 4장 · 초점은 5년마다'], ['long', '45분판', '장면과 기록을 모두 · 곁가지 이야기까지']].map(([v, l, n]) => `<button class="opt ${(d.pace || 'long') === v ? 'on' : ''}" data-setpace="${v}">${l}<small>${n}</small></button>`).join('')}</div>
+    <div class="opts" style="margin-top:6px">${[[false, '글 보통'], [true, '글 짧게']].map(([v, l]) => `<button class="opt ${!!d.brief === v ? 'on' : ''}" data-setbrief="${v ? 1 : 0}">${l}</button>`).join('')}</div>
     <div class="sec-label" style="margin-top:18px">무엇을 들고 가겠습니까 · 특전 10포인트</div>
     <div class="opts perkset">${PERK_SETS.map(ps => `<button class="opt" data-perkset="${ps.ids.join(',')}">${esc(ps.label)}<small>${esc(ps.note)}</small></button>`).join('')}</div>
     <div class="perks">
@@ -3185,6 +3195,8 @@ function bindASetup() {
       d[b.dataset.set] = v;
       if (b.dataset.set === 'age') { const ok = statusesForAge(v).map(s => s.v); if (ok.indexOf(d.status) < 0) d.status = ok[0]; }   // 그 나이에 없는 신분이면 첫 신분으로
       SND.click(); renderASetup();
+    } else if (b.dataset.setpace != null) {   // 한 판 길이를 고르면 글 분량도 그에 맞춰(따로 바꿀 수 있음). 밀도는 '중' 그대로 — '하'에서는 PEOPLE 결말이 나올 수 없다(구조한 사람 2명이 tier 2 턴에 있음)
+      d.pace = b.dataset.setpace; d.brief = d.pace === 'short'; SND.click(); renderASetup(); applyBriefA();
     } else if (b.dataset.setbrief != null) {
       d.brief = b.dataset.setbrief === '1'; SND.click(); renderASetup(); applyBriefA();
     } else if (b.dataset.perkset != null) {
@@ -3220,7 +3232,7 @@ function openingModal(mode, cb) {
 }
 function startA(fast) {
   const d = UI.temp.a;
-  A = newRunA(d.seed, { age: d.age, status: d.status, capital: d.capital, detail: d.detail, perks: d.perks.slice(), diff: d.diff || 'normal', region: d.region || 'seoul' });
+  A = newRunA(d.seed, { age: d.age, status: d.status, capital: d.capital, detail: d.detail, pace: d.pace || 'long', perks: d.perks.slice(), diff: d.diff || 'normal', region: d.region || 'seoul' });
   A.rosterId = d.seed + '-' + Date.now().toString(36);
   A.brief = !!d.brief;   // 간략판 여부는 판에 남는다(이어하기에도 그대로)
   const pars = rosterParents(d); if (pars.length) applyLegacyA(A, inheritA(pars[0], d.seed, pars[1]));
@@ -4651,7 +4663,8 @@ const KNOTS = KRS.knots || [];
 const HH2020 = KRS.household_2020 || null;
 /* 기초 인생 이벤트 결정 카드 — 학업·병역·취업·이직·창업·연애·상견례·결혼·집·출산·육아·교육·건강·부모·재물·이사·귀인 */
 const LIFE = ((typeof EVENTS !== 'undefined' && EVENTS.modeA && EVENTS.modeA.lifeTurns) || []).slice();
-const LIFE_MAX = 22;                // 한 판에 만나는 생활 결정의 최대 수
+const LIFE_MAX = 22;
+const PACE_LIFE_MAX = 4;            // 20분판: 생활 결정은 한 판에 4장까지(실직·위기처럼 급한 카드는 예외)                // 한 판에 만나는 생활 결정의 최대 수
 
 const SPEEDS = [0, 1, 2, 4, 8, 16];
 const BASE_TICK_MS = 1650;          // 1x에서 한 줄이 머무는 시간
@@ -4847,7 +4860,8 @@ function applyFlagsA(run, fx, year) {
 function lifeCandidatesA(run, year, age) {
   const out = [];
   LIFE.forEach((ev, i) => {
-    if (!ev || !ev.id || ev.track) return;   // 전용 줄(track: rival 등)은 pickTrackA 가 따로 고른다
+    if (!ev || !ev.id || ev.track) return;
+    if (run.pace === 'short' && /^ch_/.test(ev.id)) return;   // 20분판: 몇 해에 걸친 곁가지 이야기(ch_)는 빼고 기초 인생·직업·위기 카드만   // 전용 줄(track: rival 등)은 pickTrackA 가 따로 고른다
     if (run.lifeDone && run.lifeDone[ev.id] && !ev.repeat) return;   // repeat: 실직처럼 다시 올 수 있는 카드
     if (age < ev.age[0] || age > ev.age[1]) return;
     if (ev.era && (year < ev.era[0] || year > ev.era[1])) return;
@@ -4860,7 +4874,8 @@ function lifeCandidatesA(run, year, age) {
 }
 function pickLifeTurnA(run, year, age) {
   const cand = lifeCandidatesA(run, year, age);
-  if ((run.lifeCount || 0) >= LIFE_MAX && !cand.some(c => c.ev.urgent)) return null;
+  const lifeMax = run.pace === 'short' ? PACE_LIFE_MAX : LIFE_MAX, lifeGap = run.pace === 'short' ? 3 : 2;
+  if ((run.lifeCount || 0) >= lifeMax && !cand.some(c => c.ev.urgent)) return null;
   if (!cand.length) return null;
   // 생활 결정은 2년에 한 번꼴 — 역사 턴(17개)과 섞여 한 해가 너무 무겁지 않게.
   let lastLife = 0;
@@ -4870,7 +4885,7 @@ function pickLifeTurnA(run, year, age) {
   if (urgent.length) cand.splice(0, cand.length, ...urgent);
   const forced = cand.filter(c => c.ev.must);
   const closing = forced.filter(c => age >= c.ev.age[1] - 1);
-  if (!urgent.length && lastLife && year - lastLife < 2 && !closing.length) return null;
+  if (!urgent.length && lastLife && year - lastLife < lifeGap && !closing.length) return null;
   const rnd = rngFrom(run.seed + '|' + year + '|life');
   if (!urgent.length && !closing.length && rnd() > 0.82) return null;
   const pool = closing.length ? closing : (forced.length ? forced : cand);
@@ -5018,7 +5033,7 @@ function planYearA(run, year) {
   const lc = lottoCountA(run, year);
   if (lc) items.push({ k: 'stat', y: year, at: 0.03, t: lc, who: 'stat' });
   milestoneA(run, year, age).forEach(m => items.push(Object.assign({ k: 'mile', y: year }, m)));
-  const n = age < 19 ? 2 : (age <= 45 ? 4 : 3);
+  const n = run.pace === 'short' ? (age < 19 ? 1 : 2) : (age < 19 ? 2 : (age <= 45 ? 4 : 3));   // 20분판: 한 해 생활 줄 2개
   pickTicksA(run, year, age, n).forEach(p => items.push(Object.assign({ k: 'tick', y: year }, p)));
   const lt = pickLifeTurnA(run, year, age);
   if (lt) items.push({ k: 'lturn', y: year, at: Math.min(0.93, (lt.m - 0.4) / 12), turn: lt });
@@ -5231,7 +5246,16 @@ function startYearA(run, year) {
   run.phaseA = 'focus';
   run.focusPick = null;
   run.lifeTurn = null;
+  keepFocusA(run, year);
   saveRun();
+}
+/* 20분판: 올해의 초점은 5년에 한 번만 묻는다(1997·2002·2007…). 그사이 해는 지난해 초점을 조용히 이어 간다. */
+const PACE_FOCUS_EVERY = 5;
+function keepFocusA(run, year) {
+  if (run.pace !== 'short') return;
+  const prev = run.focusLog && run.focusLog[year - 1];
+  if (!prev || !FOCUS_BY[prev] || (year - (run.startYear || 1997)) % PACE_FOCUS_EVERY === 0) return;
+  run.focusPick = prev; run.focusLog[year] = prev; run.phaseA = 'flow';
 }
 
 /* ── 한 걸음 ───────────────────────────────────────── */
@@ -5346,7 +5370,10 @@ function resetDailyReaderA(run) {
 }
 function dailyReadMsA(entry, speed) {
   if (!entry) return 1200;
-  const base = Math.min(20000, Math.max(6000, 3500 + Array.from(entry.t || '').length * 95));
+  const shortPace = typeof A !== 'undefined' && A && A.pace === 'short';
+  const shown = briefOn() && entry.k === 'tick' ? shortText(entry.t, 1) : entry.t;   // 화면에 보이는 글 길이로
+  const n = Array.from(shown || '').length;
+  const base = shortPace ? Math.min(9000, Math.max(3200, 2200 + n * 60)) : Math.min(20000, Math.max(6000, 3500 + n * 95));   // 20분판: 한 줄 3~9초
   return Math.max(1000, Math.round(base / Math.max(1, speed || 1)));
 }
 /* ── 한 줄 흐름(2026-12-09): 생활 틱·결정·정산이 아래로 쌓이고 화면은 위로 밀려 올라간다. 선택할 때 배치가 바뀌지 않게.
@@ -5486,7 +5513,7 @@ function aHeadFlow(run) {
     <div class="ph-sticky">
     <div class="agehead">
       <b class="agebig"><span class="sr">나이</span><span id="a-agenow">${ageAt(run, run.year)}세</span></b>
-      <span class="agemeta"><span class="sr">날짜</span><b class="yr" id="a-yearnow">${run.year}년</b> · ${esc(st.label)} · 갈림길 ${Math.min(run.log.filter(e => e.k === 'turn').length + (run.phaseA === 'turn' && !run.lifeTurn ? 1 : 0), turnsOf(run).length)}/${turnsOf(run).length}${secs ? '' : ' · 멈춤'}</span>
+      <span class="agemeta"><span class="sr">날짜</span><b class="yr" id="a-yearnow">${run.year}년</b> · ${esc(st.label)} · 갈림길 ${Math.min(turnsOf(run).filter(t => t.choices.some(c => run.chosen.indexOf(c.id) >= 0)).length + (run.phaseA === 'turn' && !run.lifeTurn ? 1 : 0), turnsOf(run).length)}/${turnsOf(run).length}${secs ? '' : ' · 멈춤'}</span>
       <div class="agebar"><i id="a-yearbar" style="width:${yearProgress(run).toFixed(1)}%"></i></div>
     </div>
     ${speedBarFlow()}
@@ -5802,6 +5829,7 @@ function playOnceA() {
   if (r === 'turn' || r === 'wait' || r === 'year' || r === 'chapter' ||
       A.phaseA === 'turn' || A.phaseA === 'verdict' || A.phaseA === 'focus') {
     renderAPlayFlow();
+    if (A.phaseA === 'flow') schedulePlayA();   // 20분판: 새해에 초점을 묻지 않고 이어 갈 때(keepFocusA)도 흐름이 멈추지 않게
     return;
   }
   updateFlowA();
@@ -7155,6 +7183,7 @@ function introMemSets() { return [
 function introMemHTML(age) {
   const name = id => (MA.perks.find(p => p.id === id) || { name: id }).name;
   return `<h1>2026년에서<br>무엇을 들고 왔습니까.</h1>
+    <div class="in-pace" role="group" aria-label="한 판 길이">${[['short', '20분 압축판', '짧은 글 · 핵심 사건'], ['long', '45분판', '장면과 곁가지 이야기까지']].map(([v, l, n]) => `<button class="${(UI.introPace || 'short') === v ? 'on' : ''}" data-inpace="${v}" aria-pressed="${(UI.introPace || 'short') === v}"><b>${l}</b><small>${n}</small></button>`).join('')}</div>
     <p class="in-sub">하나만 고르면 바로 시작합니다.</p>
     <div class="in-mems">${introMemSets().map(m => `<button class="in-mem" data-inmem="${m.id}"><b>${esc(m.title)}</b><span>${esc(m.line)}</span><small>${m.perks.map(name).map(esc).join(' · ')}</small></button>`).join('')}</div>
     <button class="in-more" data-act="introDetail">직접 고르기 · 세부 설정</button>`;
@@ -7173,6 +7202,7 @@ function openIntroA(opt) {
     if (b.dataset.act === 'introSkip') { box.classList.add('skipped'); const e = el('intro-end'); if (e) e.classList.add('live'); return; }
     if (b.dataset.inage) { UI.introAge = Number(b.dataset.inage); el('intro-end').innerHTML = introAgeHTML(UI.introAge); el('intro-end').classList.add('live'); if (typeof SND !== 'undefined') SND.click(); return; }
     if (b.dataset.act === 'introGo') { const e = el('intro-end'); e.innerHTML = introMemHTML(UI.introAge); e.classList.add('live'); if (typeof SND !== 'undefined') SND.click(); return; }
+    if (b.dataset.inpace) { UI.introPace = b.dataset.inpace; const e = el('intro-end'); e.innerHTML = introMemHTML(UI.introAge); e.classList.add('live'); if (typeof SND !== 'undefined') SND.click(); return; }
     if (b.dataset.inmem) { quickStartA(b.dataset.inmem); return; }
     if (b.dataset.act === 'introDetail') { closeIntroA(true); return; }
   };
@@ -7201,6 +7231,7 @@ function quickStartA(memId) {
   d.perks = m.perks.filter(id => MA.perks.some(p => p.id === id));
   if (perkPt(d.perks) > 10) d.perks = d.perks.slice(0, 3);
   d.detail = 'mid'; d.diff = 'normal'; d.region = 'seoul';
+  d.pace = UI.introPace === 'long' ? 'long' : 'short'; d.brief = d.pace === 'short';   // 빠른 시작에서 고른 한 판 길이(기본 20분 압축판)
   startA(true);
   if (A && A.phaseA === 'focus' && typeof chooseFocusA === 'function') chooseFocusA(m.focus);   // 첫 결정은 이야기 속 갈림길부터
 }
