@@ -1539,6 +1539,39 @@ html.stage-open,html.stage-open body{overflow:hidden}
 @media (min-width:900px){
   .intro.on{left:50%;right:auto;width:520px;margin-left:-260px;box-shadow:0 0 0 100vmax #0b0a12}
 }
+
+/* ── 2026-12-10: PC 전용 배치(1100px 이상) — 화면을 넓게 쓰는 세 열 ───────────────── */
+@media (min-width:1100px){
+  html.pc-play #app.app{max-width:min(1880px,calc(100vw - 32px))!important;padding-left:0;padding-right:0}
+  html.pc-play #s-a-play .playgrid{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:20px;align-items:start}
+  html.pc-play #s-a-play .pc-left{order:0;position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-top:12px;scrollbar-width:thin}
+  html.pc-play #s-a-play .playmain{order:1}
+  html.pc-play #s-a-play .playside{order:2;padding-top:12px;max-height:calc(100dvh - 24px);scrollbar-width:thin}
+  html.pc-play #s-a-play .pc-left .statrow{margin:0;padding:10px 12px}
+  html.pc-play #s-a-play .pc-left .sidepanel,html.pc-play #s-a-play .playside .sidepanel{margin:0 0 10px}
+  html.pc-play #s-a-play .pc-left .sidepanel{margin:0}
+  /* 장면은 크게: 가운데 열 폭의 2:1, 화면 높이의 절반까지 */
+  html.pc-play #s-a-play.stage .scenecard{container-type:inline-size}
+  html.pc-play #s-a-play.stage .scart{aspect-ratio:auto;width:100%;height:min(50cqw,52dvh);max-height:none}
+  html.pc-play #s-a-play.stage .sccap{font-size:14px;padding:18px 14px 8px}
+  html.pc-play #s-a-play.stage .agehead .agebig{font-size:40px}
+  html.pc-play #s-a-play.stage .agemeta{font-size:15px}
+  /* 선택 카드: 가운데 열 폭, 장면 바로 아래부터 화면 끝까지(글씨는 PC 크기) */
+  html.pc-play #s-a-play.stage #a-main>.sheet{padding:18px 22px 20px}
+  html.pc-play #s-a-play.stage #a-main .sh-hl{font-size:26px}
+  html.pc-play #s-a-play.stage #a-main .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+  html.pc-play #s-a-play.stage #a-main .choice{border:1px solid var(--pg-line,#d8ccb0);border-radius:6px;height:100%}
+  html.pc-play #s-a-play.stage #a-main .confirmbtn{grid-column:1/-1}
+}
+@media (min-width:1500px){
+  html.pc-play #s-a-play .playgrid{grid-template-columns:340px minmax(0,1fr) 360px;gap:24px}
+}
+/* PC(1100px 이상) 첫 장면: 왼쪽은 휴대폰 비율의 방 그림, 오른쪽은 나이 고르기 카드 — 넓은 화면을 나눠 쓴다 */
+@media (min-width:1100px){
+  .intro.on{margin-left:-540px;overflow:visible}
+  .intro .in-end{left:calc(100% + 40px);right:auto;width:500px;top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 48px);overflow-y:auto;box-sizing:border-box;padding:30px 30px 26px;background:#efe6d3;border-radius:6px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+  .intro .in-end h1{font-size:28px}
+}
 </style>
 </head>
 <body>
@@ -3208,7 +3241,7 @@ function show(name) {
   if (typeof stopPlayA === 'function') stopPlayA();
   if (typeof stopAutoDecideA === 'function') stopAutoDecideA();
   UI.screen = name;
-  try { if (name !== 'a-play') document.documentElement.classList.remove('stage-open'); } catch (e) { }   // 무대의 스크롤 잠금은 플레이 화면에서만
+  try { if (name !== 'a-play') document.documentElement.classList.remove('stage-open', 'pc-play'); } catch (e) { }   // 무대의 스크롤 잠금은 플레이 화면에서만
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
   window.scrollTo({ top: 0, behavior: 'auto' });
   if (typeof applyBriefA === 'function') applyBriefA();
@@ -5702,7 +5735,8 @@ function stageSyncA() {
     scr.classList.toggle('sheet-open', open);
     const sc = scr.querySelector('.scenecard'), bar = scr.querySelector('.ph-sticky');
     const top = sc ? Math.max(56, sc.getBoundingClientRect().bottom + 2) : (bar ? bar.getBoundingClientRect().bottom : 56);
-    scr.style.setProperty('--stage-top', Math.round(Math.min(top, window.innerHeight * 0.5)) + 'px');   // 짧은 카드는 그림 바로 아래부터 — 장면은 늘 보인다(화면 절반보다 아래로는 안 내려감)
+    scr.style.setProperty('--stage-top', Math.round(Math.min(top, window.innerHeight * (window.innerWidth >= 1100 ? 0.7 : 0.5))) + 'px');   // 짧은 카드는 그림 바로 아래부터 — 장면은 늘 보인다(화면 절반보다 아래로는 안 내려감)
+    pcLayoutA();
     const pm = scr.querySelector('.playmain'), wide = window.innerWidth >= 1100 && pm;   // PC 두 열: 선택 카드는 왼쪽 열 안에서만(오른쪽 정보 구역을 덮지 않게)
     if (wide) { const r = pm.getBoundingClientRect(); scr.style.setProperty('--stage-left', Math.round(r.left) + 'px'); scr.style.setProperty('--stage-w', Math.round(r.width) + 'px'); }
     scr.classList.toggle('stage-wide', !!wide);
@@ -6192,7 +6226,7 @@ function updateFlowA() {
     pr.textContent = '결정 ' + Math.min(done, list.length) + '/' + list.length + (lifeN ? ' · 생활 ' + lifeN : '');
   }
   const side = el('a-side');
-  if (side && UI.screen === 'a-play') side.innerHTML = aSideFlow(run);
+  if (side && UI.screen === 'a-play') { side.innerHTML = aSideFlow(run); pcLayoutA(); }
 }
 
 /* ── 재생 ──────────────────────────────────────────── */
@@ -6344,6 +6378,29 @@ function continueA() {
 }
 /* 창 크기가 바뀌면(폴드 펼치기·PC 창 조절) 무대 자리를 다시 잰다 */
 try { if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { try { if (stageOnA()) stageSyncA(); } catch (e) { } }); } catch (e) { }
+
+/* 2026-12-10: PC(1100px 이상) 전용 배치 — 세 열.
+   왼쪽: 나(상태·회귀자 기록·가족과 삶·인생 지도) · 가운데: 장면(크게)·생활 줄·선택 카드 · 오른쪽: 그해 한국·자산과 행복·시간을 쓴 곳.
+   정보 구역은 매번 다시 그려지므로, 그릴 때마다 왼쪽 열로 옮겨 담는다. 폰·폴드에서는 아무것도 하지 않는다. */
+const PC_LEFT = ['me', 'family', 'lifemap'];
+function pcLayoutA() {
+  try {
+    const grid = document.querySelector('#s-a-play .playgrid'), side = el('a-side'); if (!grid || !side) return;
+    const wide = window.innerWidth >= 1100 && UI.screen === 'a-play';
+    document.documentElement.classList.toggle('pc-play', wide);
+    let left = grid.querySelector('.pc-left');
+    if (!wide) {
+      if (left) { const st = left.querySelector('#a-stat'), rb = el('a-ribbon'); if (st && rb && rb.parentNode) rb.parentNode.insertBefore(st, rb.nextSibling); left.querySelectorAll('.sidepanel').forEach(p => side.appendChild(p)); left.remove(); }
+      return;
+    }
+    if (!left) { left = document.createElement('aside'); left.className = 'pc-left'; left.setAttribute('aria-label', '나'); grid.insertBefore(left, grid.firstChild); }
+    const fresh = document.querySelector('#a-head #a-stat'), st = fresh || left.querySelector('#a-stat');   // 다시 그리면 머리 쪽에 새 상태 줄이 생긴다 — 그것을 쓴다
+    Array.from(left.children).forEach(c => { if (c !== st) c.remove(); });
+    if (st && st.parentNode !== left) left.insertBefore(st, left.firstChild);
+    PC_LEFT.forEach(k => { const p = side.querySelector('.sidepanel[data-side="' + k + '"]'); if (p) left.appendChild(p); });
+    grid.querySelectorAll('.sidepanel').forEach(p => { const k = p.dataset.side; if (!(UI.sideOpen && UI.sideOpen[k] === false)) p.open = true; });   // PC는 자리가 넉넉하니 다 펼친다(접은 것은 그대로)
+  } catch (e) { }
+}
 
 /* ── 기초 인생 이벤트 판정 ────────────────────────── */
 function tagOfChoiceA(id) {
