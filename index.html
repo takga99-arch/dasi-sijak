@@ -1535,6 +1535,10 @@ html.stage-open,html.stage-open body{overflow:hidden}
   #s-a-play.stage.stage-wide #a-main:not(:empty){left:var(--stage-left,0);right:auto;width:var(--stage-w,100%);padding:0 0 20px;background:none}
   #s-a-play.stage.stage-wide #a-main>*{max-width:none}
 }
+/* 2026-12-10: PC 넓은 화면 — 첫 장면(눈 뜨기·몇 살로)은 휴대폰 비율로 그린 그림이라 가운데 세로 기둥(최대 520px)에 맞추고 양옆은 어둡게 */
+@media (min-width:900px){
+  .intro.on{left:50%;right:auto;width:520px;margin-left:-260px;box-shadow:0 0 0 100vmax #0b0a12}
+}
 </style>
 </head>
 <body>
