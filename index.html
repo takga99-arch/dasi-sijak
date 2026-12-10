@@ -3888,9 +3888,10 @@ function renderAEnd(fin, run) {
   const echoes = pickEchoes(run, 4);
   const scores = [['자산', fin.assetScore], ['영향력', fin.influence], ['관계', run.rel], ['나비효과', run.bf]];
   const mapTop = Math.max.apply(null, (run.map || []).map(p => p.net).concat([1]));
+  try { const tm = document.querySelector('#s-a-end .topmeta'); if (tm) tm.textContent = fin.endYear && fin.endYear < 2026 ? fin.endYear + ' · 생전 종료' : '2026 · 귀환'; } catch (e2) { }   // 2026-12-10: 도중에 끝난 판은 '2026 · 귀환'이 아니다
   el('a-end-body').innerHTML = `
     <div class="chronicle">
-      <div class="kicker">회 귀 연 대 기 · ${esc(today())}</div>
+      <div class="kicker">회 귀 연 대 기 · ${fin.endYear && fin.endYear < 2026 ? fin.endYear + '년 겨울에 멈춘 기록' : esc(today())}</div>
       <div class="end-title">${esc(e.title)}</div>
       <span class="end-stamp">${esc(e.stamp || '귀환')}</span>
       <p class="end-epitaph">${esc(e.epitaph || '')}</p>
