@@ -1185,6 +1185,11 @@ body:has(#s-a-play.on),body:has(#s-f-play.on){background:var(--paper)}
 .end-more>summary::before{content:"+ ";color:var(--stamp)}
 .end-more[open]>summary::before{content:"− "}
 .home-cta{margin:4px 0 18px}.home-cta .btn{width:100%;min-height:52px;font-size:17px}
+/* 1997-P001: 이어할 판이 있으면 큰 버튼 '이어하기' 아래에 '새로 시작하기'(세로로 쌓기) · 새 판 덮어쓰기 경고 */
+.home-cta.has-resume{flex-direction:column;gap:8px}
+.home-cta.has-resume .btn.ghost{min-height:44px;padding:8px 14px;font-size:15px}
+.newrun-warn{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--stamp,#a8201a);background:rgba(168,32,26,.06);font-family:var(--f-sans);font-size:14.5px;font-weight:600;line-height:1.5;color:var(--ink)}
+.newrun-row .btn{min-height:48px}
 .hero{cursor:default}
 #s-a-play .term-note{margin:-4px 2px 12px;font:400 13px/1.6 var(--f-sans);color:var(--pg-mute)}
 #s-a-play .term-note b{color:var(--pg-ink);font-weight:700}
@@ -2458,6 +2463,16 @@ function loadRun() {
   } catch (e) { }
   return null;
 }
+/* 이어할 판이 있는지 — 기기 저장만 읽고 현재 판(A·B)은 건드리지 않는다.
+   표지의 '이어하기'와 새 판 덮어쓰기 확인이 같은 판단을 쓰게 하는 한 곳(1997-P001). */
+function hasRunToResume() {
+  if (A || B) return true;
+  let raw = null;
+  try { raw = localStorage.getItem(SS_KEY); } catch (e) { }
+  if (!raw) { try { raw = sessionStorage.getItem(SS_KEY); } catch (e) { } }
+  if (!raw) return false;
+  try { const d = JSON.parse(raw); return !!((d.mode === 'A' && d.A) || (d.mode === 'B' && d.B)); } catch (e) { return false; }
+}
 function clearRun() {
   try { localStorage.removeItem(SS_KEY); } catch (e) { }
   try { sessionStorage.removeItem(SS_KEY); } catch (e) { }
@@ -3339,7 +3354,16 @@ function rewindPlayA() {
 }
 function renderHome() {
   const col = getCollected(), withB = showModeB();
-  const resume = !!(A || B) || !!loadRun();
+  if (!A && !B) loadRun();
+  const resume = hasRunToResume();
+  /* 이어할 판이 있으면 표지의 큰 버튼은 '이어하기', 새로 시작은 그 아래 보조 버튼(1997-P001) */
+  const cta = document.querySelector('#s-home .home-cta');
+  if (cta) {
+    cta.classList.toggle('has-resume', resume);
+    cta.innerHTML = resume
+      ? `<button class="btn stamp" data-act="resume">하던 판 이어하기 →</button><button class="btn ghost" data-act="quickStart">새로 시작하기</button>`
+      : `<button class="btn stamp" data-act="quickStart">다시, 1997 →</button>`;
+  }
   el('home-hero').innerHTML = rewindHTMLA();
   rewindPlayA();
   /* 모드 B를 숨긴 판: 표지 문구도 문 하나에 맞춘다 */
@@ -3367,7 +3391,6 @@ function renderHome() {
       <span>연대기 도감 · 회귀 <b>${col.a.length}</b>/${MA.endings.length + (MA.hidden_ending ? 1 : 0)}</span>
       ${withB ? `<span>재회 <b>${col.b.length}</b>/${MB.endings.length}</span>` : ''}
     </div>
-    ${resume ? `<div class="btn-row"><button class="btn ghost small" style="width:100%" data-act="resume">하던 판 이어하기</button></div>` : ''}
     ${(typeof futureSavedInfo === 'function' && futureSavedInfo()) ? `<div class="btn-row"><button class="btn ghost small" style="width:100%" data-act="futureResume">미래 이어하기 · ${esc(futureSavedInfo())}</button></div>` : ''}
     <div class="btn-row"><button class="btn ghost small" style="width:100%" data-act="loadCode">저장 코드로 불러오기</button></div>`;
   syncSoundButtons();
@@ -3499,22 +3522,48 @@ function ageWordA(t) {
   const kor = { 19: '열아홉', 25: '스물다섯', 27: '스물일곱', 30: '서른', 35: '서른다섯' };
   return String(t || '').replace('스물일곱', kor[age] || (age + '세'));
 }
-function openingModal(mode, cb) {
+/* 새 판은 저장 슬롯 하나를 덮어쓴다(1997-P001). 이어할 판이 있으면 시작 전에 정확히 한 번 묻고, 확인한 뒤에만 저장한다.
+   - 설정 화면 경로(문 A·문 B): 원래 뜨던 시작 안내창에 경고와 [취소]를 붙인다 → 창은 여전히 하나.
+   - 빠른 시작 경로(안내창 없음): 확인창 하나.
+   모든 새 판 경로가 startA/startB를 지나므로 이 두 함수에서만 막는다. */
+const NEWRUN_WARN = '저장된 판이 지워집니다. 새 판을 시작할까요?';
+function openingModal(mode, cb, warn) {
   const o = (mode === 'A' ? MA.opening : MB.opening) || { title: '문이 열린다', lines: [] };
   const m = el('modal');
   m.innerHTML = `<div class="sheet">
     <div class="kicker">${esc(o.kicker || '')}</div>
     <h3>${esc(o.title || '')}</h3>
     ${(o.lines || []).map(x => `<p class="sub" style="font-family:var(--f-body);font-size:14px;color:var(--ink-2)">${esc(mode === 'A' ? ageWordA(x) : x)}</p>`).join('')}
-    <div class="btn-row"><button class="btn stamp" data-m="go">${mode === 'A' ? '1997년으로' : '그 시대로'} →</button></div>
+    ${warn ? `<p class="newrun-warn" role="alert">${NEWRUN_WARN}</p>` : ''}
+    <div class="btn-row${warn ? ' newrun-row' : ''}">${warn ? '<button class="btn ghost" data-m="cancel">취소</button>' : ''}<button class="btn stamp" data-m="go">${warn ? '새 판 시작' : (mode === 'A' ? '1997년으로' : '그 시대로')} →</button></div>
   </div>`;
   m.classList.add('on');
   m.onclick = ev => {
     const b = ev.target.closest('button');
+    if (b && b.dataset.m === 'cancel') { closeModal(); return; }
     if (b && b.dataset.m === 'go') { closeModal(); cb(); }
   };
 }
-function startA(fast) {
+function confirmNewRun(go) {
+  if (!hasRunToResume()) { go(); return; }
+  const m = el('modal');
+  m.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="newrun-q">
+    <h3 id="newrun-q">${NEWRUN_WARN}</h3>
+    <div class="btn-row newrun-row"><button class="btn ghost" data-m="cancel">취소</button><button class="btn stamp" data-m="go">새 판 시작</button></div>
+  </div>`;
+  m.classList.add('on');
+  m.onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.m === 'cancel') { closeModal(); return; }
+    if (b.dataset.m === 'go') { closeModal(); go(); }
+  };
+  const c = m.querySelector('[data-m="cancel"]'); if (c) c.focus();
+}
+function startA(fast, after) {
+  if (fast) { confirmNewRun(() => { beginA(); show('a-play'); renderAPlay(); if (after) after(); }); return; }   // 빠른 시작: 첫 장면을 이미 봤으니 안내창 없이 바로
+  openingModal('A', () => { beginA(); show('a-play'); renderAPlay(); if (after) after(); }, hasRunToResume());
+}
+function beginA() {
   const d = UI.temp.a;
   A = newRunA(d.seed, { age: d.age, status: d.status, capital: d.capital, detail: d.detail, pace: d.pace || 'long', home: d.home || null, perks: d.perks.slice(), diff: d.diff || 'normal', region: d.region || 'seoul' });
   A.rosterId = d.seed + '-' + Date.now().toString(36);
@@ -3525,8 +3574,6 @@ function startA(fast) {
   B = null;
   UI.phase = 'choice'; UI.pending = null; UI.gap = null;
   saveRun();
-  if (fast) { show('a-play'); renderAPlay(); return; }   // 빠른 시작: 첫 장면을 이미 봤으니 안내창 없이 바로
-  openingModal('A', () => { show('a-play'); renderAPlay(); });
 }
 
 /* ── 모드 A · 플레이 ────────────────────────────────── */
@@ -4191,11 +4238,13 @@ function renderBSetup() {
   };
 }
 function startB() {
+  openingModal('B', () => { beginB(); show('b-play'); renderBPlay(); }, hasRunToResume());   // 확인한 뒤에만 저장(1997-P001)
+}
+function beginB() {
   const d = UI.temp.b;
   B = newRunB(d.pid, { call: d.call || presetOf(d.pid).call, keys: d.keys, last: d.last, detail: d.detail });
   A = null;
   saveRun();
-  openingModal('B', () => { show('b-play'); renderBPlay(); });
 }
 
 /* ── 모드 B · 플레이 ────────────────────────────────── */
@@ -4223,7 +4272,7 @@ function renderBPlay() {
   const pr = presetOf(run.pid);
   const act = curAct(run), sc = curScene(run);
   el('b-head').innerHTML = bHead(run);
-  if (run.phase === 'bend') { renderBEnd(); return; }
+  if (run.phase === 'bend') { show('b-end'); renderBEnd(); return; }   // 끝난 판을 이어하면 결말 화면으로(1997-P001, Codex 검수 r2 #1)
   if (!sc) { endB(); return; }
   el('b-side').innerHTML = bSide(run, pr);
 
@@ -4444,7 +4493,7 @@ function renderBEnd() {
     <div class="foot">『다시 시작하는 그날』 모드 B · ${esc(pr.name)} · ${esc(today())}</div>`;
   el('b-end-body').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.act === 'bAgain') { B = null; clearRun(); show('b-setup'); renderBSetup(); }
+    if (b.dataset.act === 'bAgain') { show('b-setup'); renderBSetup(); }   // 1997-P001: 미리 지우지 않는다 — 새 판 시작 때 확인한 뒤에만 덮어쓴다(Codex 검수 #1)
     if (b.dataset.act === 'bPng') openPng('B', run, null);
     if (b.dataset.act === 'bCopy') copyText(`재회 — ${pr.name}\n「${e.title}」\n\n${letterText}\n\n${MB.notice}`, '편지를 복사했습니다');
     if (b.dataset.act === 'deck') show('deck');
@@ -8150,7 +8199,7 @@ function bindFuture() {
     const a = b.dataset.f;
     if (a === 'step') { stepFutureA(FRUN); futureSaveA(); renderFuture(); window.scrollTo({ top: 0 }); }
     if (a === 'close') { closeFutureVerdictA(FRUN); futureSaveA(); renderFuture(); window.scrollTo({ top: 0 }); }
-    if (a === 'again') { FRUN = null; A = null; clearRun(); if (UI.temp.a) UI.temp.a.seed = seed8(); show('a-setup'); renderASetup(); }
+    if (a === 'again') { FRUN = null; if (UI.temp.a) UI.temp.a.seed = seed8(); show('a-setup'); renderASetup(); }   // 1997-P001: 따로 저장된 A 판을 미리 지우지 않는다 — 새 판 시작 때 확인한 뒤에만 덮어쓴다(Codex 검수 r3 #1)
     if (a === 'home') { FRUN = null; show('home'); }
   });
 }
@@ -8365,8 +8414,9 @@ function quickStartA(memId) {
   if (perkPt(d.perks) > 10) d.perks = d.perks.slice(0, 3);
   d.detail = 'mid'; d.diff = 'normal'; d.home = UI.introHome || '서울'; d.region = (typeof CITY_BY !== 'undefined' && CITY_BY[d.home]) ? CITY_BY[d.home].type : 'seoul';
   d.pace = UI.introPace === 'long' ? 'long' : 'short'; d.brief = d.pace === 'short';   // 빠른 시작에서 고른 한 판 길이(기본 20분 압축판)
-  startA(true);
-  if (A && A.phaseA === 'focus' && typeof chooseFocusA === 'function') chooseFocusA(m.focus);   // 첫 결정은 이야기 속 갈림길부터
+  startA(true, () => {   // 이어할 판이 있으면 확인 뒤에 시작(취소하면 표지에 그대로)
+    if (A && A.phaseA === 'focus' && typeof chooseFocusA === 'function') chooseFocusA(m.focus);   // 첫 결정은 이야기 속 갈림길부터
+  });
 }
 </script>
 </body>
